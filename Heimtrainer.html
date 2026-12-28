@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heimtrainer</title>
+<meta name="theme-color" content="#ffd23f">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16150f);--ink:light-dark(#17150c,#f6f2e4);--soft:light-dark(#5d5846,#b5ae98);--line:light-dark(#dcd7c6,#3d3a2e);--gold:#ffd23f;--on:#17150c;--red:light-dark(#b3261e,#ff8a7d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.w{max-width:920px;margin:auto;padding-inline:16px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:26px;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border:2px solid currentColor;border-radius:10px;background:none;font-weight:650;cursor:pointer;touch-action:manipulation}
+button.full{background:var(--on);color:#fff;border-color:var(--on)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #1b5cff;outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.soft{color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#live{background:var(--gold);color:var(--on);padding-block:14px 24px}
+#live header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#state{font-size:14px;margin-top:2px}
+#note{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--on);color:#fff;font-size:15px}
+#time{font-size:clamp(68px,21vw,150px);font-weight:750;line-height:1;letter-spacing:-.04em;text-align:center;margin:16px 0 12px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;text-align:center}
+.nums b{display:block;font-size:clamp(28px,8vw,46px);line-height:1.05}
+.nums span{font-size:14px}
+#go{display:flex;gap:10px;margin-top:20px}#go button{flex:1;min-height:56px;font-size:18px}
+
+#guide{margin-top:18px;padding:14px 16px;background:var(--on);color:#fff;border-radius:14px}
+#guide .row{justify-content:space-between;flex-wrap:nowrap}#gName{font-size:21px;font-weight:700;line-height:1.2}#gLeft{font-size:34px;font-weight:750;line-height:1}
+#guide p{font-size:15px;margin-top:4px}
+.prof{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:12px}.prof i{background:#8d8878;border-radius:2px 2px 0 0;min-width:2px}.prof i.on{background:var(--gold)}
+#go2{display:flex;margin-top:10px}#go2 button{flex:1}
+#next{margin-top:18px;text-align:center;font-weight:600}
+#plan{padding-block:28px;border-bottom:1px solid var(--line)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:12px}
+.pick button{text-align:left;padding:14px 16px;border-color:var(--line);font-weight:400}.pick b{display:block;font-size:19px}
+.pick button[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.base{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;margin-block:16px}
+.base div:last-child{display:flex;align-items:center;gap:10px}.base button{width:48px;padding:0;font-size:22px}#bl{font-size:28px;font-weight:750;min-width:1.4em;text-align:center}
+.wk summary{display:flex;justify-content:space-between;gap:10px}.u{border-top:1px solid var(--line);padding-block:12px}.u:first-of-type{margin-top:8px}
+.u .prof{height:34px}.u .prof i{background:var(--soft)}.u .prof i.z3,.u .prof i.z4{background:#e0a800}
+.u .top{display:flex;justify-content:space-between;gap:10px}.u .row{margin-top:10px}.u button{font-size:15px}
+#ctl{padding-block:24px;border-bottom:1px solid var(--line)}
+#modes{display:flex;gap:6px;margin-top:12px}
+#modes button{flex:1;border-color:var(--line);padding-inline:6px}
+#modes button[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.dial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);align-items:center;margin-block:16px 10px;text-align:center}
+.dial button{height:92px;font-size:46px;line-height:1;padding:0;border-radius:18px}
+#lvl{font-size:64px;font-weight:750;line-height:1}
+input[type=range]{width:100%;height:44px;accent-color:#e0a800}
+svg{display:block;width:100%;height:150px}
+#hist{padding-block:28px 48px}
+#week{margin-block:6px 14px}
+.t{border-top:1px solid var(--line)}
+.t>button{width:100%;border:0;border-radius:0;padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;font-weight:400}
+.t>button b:nth-child(2){text-align:right}
+.t>button span{grid-column:1/-1}
+.d{padding-bottom:18px}.d .row{margin-top:12px}
+.del{color:var(--red)}
+details{border-top:1px solid var(--line);padding-block:14px}summary{cursor:pointer;font-weight:650;min-height:30px}
+details label{display:grid;gap:4px;margin-top:12px}
+details input,details select{min-height:46px;padding:8px 10px;border:1px solid var(--soft);border-radius:8px;background:var(--bg);max-width:340px}
+#log{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;padding:10px;margin-block:12px}
+</style>
+</head>
+<body>
+<section id="live"><div class="w">
+<header><div><h1>Heimtrainer</h1><p id="state" role="status">Nicht verbunden</p></div><button id="conn">Verbinden</button></header>
+<div id="note" hidden></div>
+<div id="time">0:00</div>
+<div class="nums">
+<div><b id="nW">–</b><span>Watt</span></div><div><b id="nC">–</b><span>Umdrehungen/min</span></div><div><b id="nS">–</b><span>km/h</span></div>
+<div><b id="nD">0,00</b><span>km</span></div><div><b id="nK">0</b><span>kcal</span></div><div><b id="nH">–</b><span>Puls</span></div>
+</div>
+<div id="guide" hidden><div class="row"><div id="gName"></div><div id="gLeft"></div></div><p id="gHint"></p><div class="prof" id="gProf"></div><p id="gNext"></p></div>
+<p id="next" hidden></p>
+<div id="go"><button id="start" class="full">Training starten</button><button id="stop" hidden>Beenden</button></div>
+<div id="go2" hidden><button id="free">Freies Training ohne Plan</button></div>
+</div></section>
+
+<section id="ctl"><div class="w">
+<h2>Widerstand</h2>
+<div id="modes"><button data-m="res">Stufe</button><button data-m="pow">Watt</button><button data-m="inc">Steigung</button></div>
+<div class="dial"><button id="minus" aria-label="Weniger Widerstand">−</button><div><div id="lvl" aria-live="polite">–</div><span class="soft" id="unit">Stufe</span></div><button id="plus" aria-label="Mehr Widerstand">+</button></div>
+<input type="range" id="slide" aria-label="Widerstand">
+<p class="soft" id="ctlmsg">Verbinde zuerst deinen Heimtrainer.</p>
+<svg id="liveChart" hidden role="img" aria-label="Leistung im laufenden Training"></svg>
+</div></section>
+
+<section id="plan"><div class="w">
+<h2>Trainingsplan</h2>
+<div class="pick" id="pick"></div>
+<div id="planBody" hidden>
+<p id="planTxt"></p>
+<div class="base"><div><b>Deine Grundstufe</b><p class="soft">Die Stufe, bei der du bei 70 bis 85 Umdrehungen noch in ganzen Sätzen reden kannst. Alle Einheiten richten sich danach.</p></div><div><button id="bm" aria-label="Grundstufe niedriger">−</button><span id="bl"></span><button id="bp" aria-label="Grundstufe höher">+</button></div></div>
+<div id="weeks"></div>
+<p class="soft" style="margin-top:14px">Lass zwischen harten Einheiten einen Tag Pause. Hör auf bei Brustschmerz, Schwindel oder ungewöhnlicher Atemnot und lass das abklären. Bei Herz-Kreislauf-Erkrankungen, Medikamenten dafür oder nach langer Pause sprich vor dem Start mit deinem Arzt.</p>
+</div></div></section>
+
+<section id="hist"><div class="w">
+<h2>Meine Trainings</h2><p id="week" class="soft"></p>
+<div id="list"></div>
+<details><summary>Daten sichern</summary>
+<p class="soft">Die Trainings liegen nur in diesem Browser. Sichere sie ab und zu, denn beim Löschen der Browserdaten gehen sie verloren.</p>
+<div class="row" style="margin-top:12px"><button id="bak">Sicherung speichern</button><button id="csv">Tabelle (CSV)</button><button id="imp">Sicherung laden</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</details>
+<details><summary>Einstellungen und Diagnose</summary>
+<label>Höchste Stufe (leer = vom Heimtrainer übernehmen)<input id="maxl" type="number" inputmode="numeric" min="2" max="100"></label>
+<label>Befehlsformat für die Stufe<select id="fmt"><option value="auto">Automatisch</option><option value="u8">Kurz (1 Byte)</option><option value="s16">Lang (2 Byte)</option></select></label>
+<div id="log"></div>
+<div class="row"><button id="copy">Protokoll kopieren</button><button id="demo">Demo ohne Heimtrainer</button></div>
+</details>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='heimtrainer.trainings', CUR='heimtrainer.aktuell', SET='heimtrainer.einstellungen';
+const nf=(n,d=0)=>n.toLocaleString('de-AT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dur=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const note=t=>{$('note').textContent=t||'';$('note').hidden=!t};
+const lines=[];
+const log=t=>{lines.push(new Date().toLocaleTimeString('de-AT')+' '+t);if(lines.length>300)lines.shift();$('log').textContent=lines.join('\n');$('log').scrollTop=1e6};
+const hex=v=>[...new Uint8Array(v.buffer,v.byteOffset,v.byteLength)].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- Zustand ---------- */
+let trainings=load(KEY,[]), cfg=load(SET,{max:'',fmt:'auto'});
+let dev=null, cp=null, connected=false, demo=null, wanted=false, busy=false;
+let live={}, liveAt=0, mode='res', target={res:null,pow:null,inc:null};
+const RES0={min:10,max:150,inc:10}, range={res:{...RES0},pow:{min:25,max:400,inc:5},inc:{min:0,max:150,inc:5}};
+let can={res:true,pow:true,inc:true}, scale=null, setAt=0;
+// Rohwerte haben laut Norm 0,1er-Schritte; manche Geräte melden aber ganze Stufen
+const div=()=>mode==='pow'?1:mode==='inc'?10:resDiv();
+const resDiv=()=>range.res.inc>=10||range.res.max>=100?10:1;
+const show=raw=>raw==null?'–':nf(raw/div(),raw/div()%1?1:0);
+
+/* ---------- FTMS lesen ---------- */
+function bike(v){
+  let i=2;const f=v.getUint16(0,true),o={};
+  const rd=(n,s)=>{if(i+n>v.byteLength)return null;const x=n===1?v.getUint8(i):n===3?v.getUint16(i,true)+v.getUint8(i+2)*65536:s?v.getInt16(i,true):v.getUint16(i,true);i+=n;return x};
+  const put=(k,x,m=1)=>{if(x!=null)o[k]=x*m};
+  if(!(f&1))put('speed',rd(2),.01);
+  if(f&2)rd(2);
+  if(f&4)put('cad',rd(2),.5);
+  if(f&8)rd(2);
+  if(f&16)put('dist',rd(3));
+  if(f&32)put('res',rd(2,1));
+  if(f&64)put('watt',rd(2,1));
+  if(f&128)rd(2,1);
+  if(f&256){const e=rd(2);if(e!==65535)put('kcal',e);rd(2);rd(1)}
+  if(f&512){const h=rd(1);if(h)put('hr',h)}
+  return o;
+}
+function onData(o){
+  Object.assign(live,o);liveAt=Date.now();
+  const T=target.res;
+  if(o.res!=null&&T!=null){
+    const age=liveAt-setAt;
+    if(scale==null&&age>1000&&age<8000){if(o.res===T)scale=1;else if(o.res*10===T)scale=10}
+    if(scale&&age>4000){const r=o.res*scale;if(r!==T&&r>=range.res.min&&r<=range.res.max){target.res=r;paintCtl()}}
+  }
+  paintNums();
+}
+
+/* ---------- Verbindung ---------- */
+async function connect(all){
+  if(!navigator.bluetooth){
+    note(/iPhone|iPad/.test(navigator.userAgent)?'Dieser Browser kann kein Bluetooth. Öffne die Seite am iPhone im kostenlosen Browser „Bluefy“.':'Dieser Browser kann kein Bluetooth. Öffne die Datei in Chrome oder Edge.');return}
+  note('');
+  try{
+    dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[0x1826]}:{filters:[{services:[0x1826]}]});
+  }catch(e){
+    log('Auswahl: '+e.message);
+    if(e.name==='NotFoundError'){note('Kein Gerät ausgewählt. Tritt kurz in die Pedale, schließe andere Apps wie Kinomap oder Domyos und versuche es noch einmal. ');
+      if(!all){const b=document.createElement('button');b.textContent='Alle Geräte anzeigen';b.style.marginTop='10px';b.onclick=()=>connect(true);$('note').append(document.createElement('br'),b)}}
+    else note('Bluetooth ist nicht verfügbar: '+e.message);
+    return;
+  }
+  dev.addEventListener('gattserverdisconnected',lost);
+  wanted=true;
+  try{await open()}catch(e){wanted=false;log('Fehler: '+e.message);try{dev.gatt.disconnect()}catch{}note('Verbindung fehlgeschlagen: '+e.message);status()}
+}
+async function open(){
+  $('state').textContent='Verbinde …';log('Verbinde mit '+(dev.name||'Gerät'));
+  const srv=await dev.gatt.connect(), s=await srv.getPrimaryService(0x1826);
+  const get=async u=>{try{return await s.getCharacteristic(u)}catch{log('Fehlt: 0x'+u.toString(16));return null}};
+  const read=async u=>{const c=await get(u);if(!c)return null;try{const v=await c.readValue();log('0x'+u.toString(16)+': '+hex(v));return v}catch(e){log('Lesen 0x'+u.toString(16)+': '+e.message);return null}};
+  const ft=await read(0x2acc);
+  can={res:true,pow:true,inc:true};
+  if(ft&&ft.byteLength>=8){const t=ft.getUint32(4,true);if(t)can={res:!!(t&4),pow:!!(t&8),inc:!!(t&8192)}}
+  const rr=await read(0x2ad6);range.res={...RES0};
+  if(rr&&rr.byteLength>=6){const a=rr.getInt16(0,true),b=rr.getInt16(2,true),c=rr.getUint16(4,true);if(b>a)range.res={min:Math.max(a,0),max:b,inc:c||(b>=100?10:1)}}
+  // Unter 1 volle Stufe zu springen ist am Rad kaum spürbar
+  if(range.res.max>=100&&range.res.inc<10){range.res.inc=10;range.res.min=Math.ceil(range.res.min/10)*10}
+  applyMax();
+  if(can.pow){const pr=await read(0x2ad8);if(pr&&pr.byteLength>=6){const a=pr.getInt16(0,true),b=pr.getInt16(2,true);if(b>a)range.pow={min:Math.max(a,0),max:b,inc:Math.max(5,pr.getUint16(4,true))}}}
+  const d=await get(0x2ad2);
+  if(!d)throw new Error('Das Gerät sendet keine Fahrraddaten (FTMS Indoor Bike Data fehlt).');
+  d.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;if(!onData.n||onData.n++%30===0){onData.n=onData.n||1;log('Daten: '+hex(v))}onData(bike(v))});
+  await d.startNotifications();
+  cp=await get(0x2ad9);
+  if(cp){cp.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;log('Antwort: '+hex(v));if(v.byteLength>=3&&v.getUint8(0)===0x80&&reply&&reply.op===v.getUint8(1))reply.ok(v.getUint8(2))});
+    try{await cp.startNotifications()}catch(e){log('Antworten nicht abonnierbar: '+e.message)}
+    connected=true;await send([0]);
+  }
+  connected=true;scale=null;target={res:null,pow:null,inc:null};
+  if(!can[mode])mode=['res','pow','inc'].find(m=>can[m])||'res';
+  note('');status();paintCtl();paintPlan();log('Verbunden');
+}
+async function lost(){
+  connected=false;cp=null;live={};status();paintNums();paintCtl();log('Verbindung getrennt');
+  if(!wanted||busy)return;
+  busy=true;
+  for(let i=1;i<=6&&wanted;i++){$('state').textContent=`Verbindung verloren, neuer Versuch ${i} von 6 …`;await wait(i*1200);
+    try{await open();if(dev.gatt.connected)break}catch(e){log('Neuer Versuch: '+e.message)}}
+  busy=false;
+  if(!connected&&wanted){wanted=false;status();note('Der Heimtrainer ist nicht mehr erreichbar. Dein Training bleibt gespeichert. Tippe auf „Verbinden“, um weiterzumachen.')}
+}
+function status(){
+  const on=connected||demo;
+  $('state').textContent=demo?'Demo, wird nicht gespeichert':connected?'Verbunden mit '+(dev.name||'Heimtrainer'):'Nicht verbunden';
+  $('conn').textContent=on?'Trennen':'Verbinden';
+}
+
+/* ---------- Befehle ---------- */
+let reply=null, running=false;
+async function send(bytes){
+  if(!cp)return -1;
+  log('Senden: '+bytes.map(b=>b.toString(16).padStart(2,'0')).join(' '));
+  const data=new Uint8Array(bytes);
+  const ans=new Promise(r=>{reply={op:bytes[0],ok:r};setTimeout(()=>r(0),2500)});
+  await (cp.writeValueWithResponse?cp.writeValueWithResponse(data):cp.writeValue(data));
+  const r=await ans;reply=null;return r; // 1 = ok, 0 = keine Antwort, 5 = keine Kontrolle
+}
+const s16=n=>[n&255,(n>>8)&255];
+async function command(m,raw){
+  if(m==='pow')return send([5,...s16(raw)]);
+  if(m==='inc')return send([0x11,0,0,...s16(raw*10),33,51]); // Steigung 0,01 %, Rollwiderstand 0,0033, Luft 0,51
+  const short=[4,raw&255],long=[4,...s16(raw)];
+  if(cfg.fmt==='s16'||raw>255)return send(long);
+  let r=await send(command.long?long:short);
+  if(cfg.fmt==='auto'&&[2,3,4].includes(r)){r=await send(command.long?short:long);if(r===1)command.long=!command.long}
+  return r;
+}
+let next=null;
+async function setTarget(raw){
+  const r=range[mode];raw=Math.min(r.max,Math.max(r.min,raw));
+  target[mode]=raw;setAt=Date.now();paintCtl();
+  if(demo)return;
+  next={m:mode,raw};
+  if(running)return;
+  running=true;
+  while(next){const n=next;next=null;
+    try{
+      let c=await command(n.m,n.raw);
+      if(c===5){await send([0]);c=await command(n.m,n.raw)}
+      setAt=Date.now();
+      $('ctlmsg').textContent=c===1?'Vom Heimtrainer bestätigt.':c===0?'Gesendet, der Heimtrainer hat nicht geantwortet.':c===5?'Der Heimtrainer gibt die Steuerung nicht frei. Schließe andere Trainings-Apps.':'Der Heimtrainer hat den Wert abgelehnt. Probiere eine andere Steuerungsart oder das Befehlsformat in den Einstellungen.';
+    }catch(e){log('Senden fehlgeschlagen: '+e.message);$('ctlmsg').textContent='Senden fehlgeschlagen. Versuche es noch einmal.'}
+  }
+  running=false;
+}
+const step=d=>{const r=range[mode],t=target[mode];if(cur?.plan&&mode==='res'&&t!=null)step.adj+=(Math.min(r.max,Math.max(r.min,t+d*r.inc))-t)/resDiv();setTarget(t==null?r.min:t+d*r.inc)};
+function applyMax(){const m=+cfg.max;if(m>1)range.res.max=m*resDiv()}
+
+/* ---------- Trainingspläne ---------- */
+// Schritt: [Minuten, Zone]. Die Zonen rechnen von der Grundstufe aus.
+const ZONE={1:['Locker','Ganz leicht treten, Atmung ruhig.'],2:['Grundtempo','Du kannst in ganzen Sätzen reden.'],3:['Zügig','Reden geht nur noch in kurzen Sätzen.'],4:['Hart','Nur noch einzelne Wörter, aber sauber treten.']};
+const G=n=>({n:'Grundlage',s:[[5,1],[n-10,2],[5,1]]}),L=n=>({n:'Lange Fahrt',s:[[5,1],[n-10,2],[5,1]]});
+const I=(k,on,off,z)=>({n:`Intervalle ${k} × ${on} min ${z===3?'zügig':'hart'}`,s:[[5,1],...Array.from({length:k},()=>[[on,z],[off,1]]).flat(),[5,1]]});
+const PLANS={
+abn:{n:'Abnehmen',k:'8 Wochen, 4 Einheiten pro Woche',t:'Viel ruhige Zeit im Sattel und einmal pro Woche Intervalle. Ab Woche 5 kommst du auf über 150 Minuten pro Woche. Woche 4 ist zur Erholung kürzer.',w:[
+[G(25),I(3,3,2,3),G(25),L(30)],[G(25),I(4,3,2,3),G(25),L(35)],[G(30),I(4,4,2,3),G(30),L(40)],[G(25),I(3,3,2,3),G(25),L(30)],
+[G(35),I(7,2,2,4),G(35),L(45)],[G(40),I(7,2,2,4),G(40),L(50)],[G(45),I(8,2,2,4),G(45),L(55)],[G(45),I(8,2,2,4),G(45),L(60)]]},
+aus:{n:'Ausdauer',k:'8 Wochen, 3 Einheiten pro Woche',t:'Die lange Fahrt wächst von 35 auf 80 Minuten, dazu kommen längere Intervalle. Woche 4 ist zur Erholung kürzer.',w:[
+[G(25),I(3,4,2,3),L(35)],[G(30),I(4,4,2,3),L(40)],[G(35),I(3,6,3,3),L(50)],[G(25),I(3,4,2,3),L(35)],
+[G(40),I(3,8,3,3),L(55)],[G(45),I(4,4,3,4),L(65)],[G(45),I(5,4,3,4),L(75)],[G(35),I(3,8,3,3),L(80)]]}};
+const mins=u=>u.s.reduce((a,x)=>a+x[0],0), maxLvl=()=>Math.floor(range.res.max/resDiv());
+const base=()=>Math.min(maxLvl(),cfg.base||Math.max(2,Math.round(maxLvl()*.3)));
+const zl=(z,b=base())=>Math.max(1,Math.min(maxLvl(),z===1?Math.round(b*.7):z===2?b:z===3?Math.max(b+1,Math.round(b*1.2)):Math.max(b+2,Math.round(b*1.4))));
+const uid=(p,w,i)=>`${p}-${w}-${i}`;
+const unit=id=>{const [p,w,i]=String(id).split('-');return Object.hasOwn(PLANS,p)?PLANS[p].w[w]?.[i]:null};
+const isDone=id=>(cfg.skip||[]).includes(id)||trainings.some(t=>t.plan===id&&unit(id)&&t.sec>=mins(unit(id))*48); // 80 % der Zeit genügt
+const nextUnit=()=>{const P=PLANS[cfg.plan];if(!P)return null;for(let w=0;w<P.w.length;w++)for(let i=0;i<P.w[w].length;i++){const id=uid(cfg.plan,w,i);if(!isDone(id))return id}return null};
+const label=id=>{const u=unit(id);return u?`Woche ${+id.split('-')[1]+1}: ${u.n}, ${mins(u)} min`:''};
+const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e};
+const prof=(box,u)=>box.replaceChildren(...u.s.map(([m,z])=>{const i=el('i','z'+z);i.style.flex=m;i.style.height=[0,35,58,80,100][z]+'%';return i}));
+let audio=null;
+function beep(n){try{for(let k=0;k<n;k++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+k*.22;o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.12)}}catch{}}
+function paintPlan(){
+  $('pick').replaceChildren(...Object.entries(PLANS).map(([k,P])=>{const b=el('button');b.setAttribute('aria-pressed',cfg.plan===k);b.append(el('b','',P.n),P.k);b.onclick=()=>{cfg.plan=cfg.plan===k?null:k;store(SET,cfg);paintPlan()};return b}));
+  const P=PLANS[cfg.plan],nx=nextUnit();$('planBody').hidden=!P;
+  $('next').hidden=!!cur||!nx;$('next').textContent=nx?'Als Nächstes: '+label(nx):'';
+  buttons();if(!P)return;
+  $('planTxt').textContent=nx?P.t:'Plan geschafft! Du kannst Einheiten wiederholen oder den anderen Plan wählen.';$('bl').textContent=base();
+  $('weeks').replaceChildren(...P.w.map((W,w)=>{
+    const ids=W.map((_,i)=>uid(cfg.plan,w,i)),n=ids.filter(isDone).length,d=el('details','wk'),s=el('summary');
+    d.open=nx?ids.includes(nx):false;s.append(el('span','','Woche '+(w+1)),el('span','soft',`${W.reduce((a,u)=>a+mins(u),0)} min, ${n} von ${W.length} erledigt`));d.append(s);
+    W.forEach((u,i)=>{const id=ids[i],x=el('div','u'),top=el('div','top'),pr=el('div','prof'),row=el('div','row');
+      top.append(el('b','',u.n),el('span','',(isDone(id)?'Erledigt, ':'')+mins(u)+' min'));prof(pr,u);
+      const zs=[...new Set(u.s.map(q=>q[1]))].map(z=>`${ZONE[z][0]} Stufe ${zl(z)}`).join(', ');
+      const go=el('button','','Starten');go.onclick=()=>begin(id);row.append(go);
+      const real=trainings.some(t=>t.plan===id&&t.sec>=mins(u)*48);
+      if(!real){const k=el('button','',isDone(id)?'Doch nicht erledigt':'Überspringen');k.onclick=()=>{const q=cfg.skip||[];cfg.skip=q.includes(id)?q.filter(y=>y!==id):[...q,id];store(SET,cfg);paintPlan()};row.append(k)}
+      x.append(top,pr,el('p','soft',zs),row);d.append(x)});
+    return d}));
+}
+function guide(){
+  const u=cur&&cur.plan&&unit(cur.plan);$('guide').hidden=!u;if(!u)return;
+  let t=0,i=0;while(i<u.s.length-1&&cur.sec>=t+u.s[i][0]*60){t+=u.s[i][0]*60;i++}
+  const [m,z]=u.s[i],left=t+m*60-cur.sec,over=left<=0;
+  if(step.i!==i){beep(z>2?3:1);step.i=i;step.sent=false;prof($('gProf'),u)}
+  if(!step.sent&&can.res&&(demo||connected&&cp)){step.sent=true;mode='res';setTarget(Math.max(range.res.min,Math.min(range.res.max,(zl(z)+step.adj)*resDiv())))}
+  if(!connected&&!demo)step.sent=false;
+  [...$('gProf').children].forEach((e,k)=>e.className=k<=i?'on':'');
+  $('gName').textContent=over?'Einheit geschafft':ZONE[z][0];$('gLeft').textContent=over?'':dur(Math.ceil(left));
+  $('gHint').textContent=over?'Tippe auf „Beenden“ oder rolle locker weiter.':ZONE[z][1]+(can.res?'':` Stell am Rad Stufe ${zl(z)} ein.`);
+  const n=u.s[i+1];$('gNext').textContent=n?`Danach: ${ZONE[n[1]][0]}, ${n[0]} min`:over?'':'Letzter Abschnitt';
+  if(over&&!step.end){step.end=true;beep(4)}
+}
+$('bm').onclick=()=>setBase(base()-1);$('bp').onclick=()=>setBase(base()+1);
+function setBase(b){cfg.base=Math.max(1,Math.min(maxLvl(),b));store(SET,cfg);paintPlan()}
+
+/* ---------- Training ---------- */
+let cur=null, last=0, paused=false, sampleAt=0, savedAt=0, lock=null, kPrev=null;
+const fresh=()=>({id:Date.now(),start:Date.now(),sec:0,km:0,kcal:0,kj:0,demo:!!demo,s:[]}); // s: [Sek, Watt, Kadenz, km/h, Puls, Stufe]
+async function awake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur&&!paused)awake(true)});
+function tick(){
+  const now=Date.now();
+  if(demo)demoTick();
+  if(liveAt&&now-liveAt>5000&&!demo){live={};liveAt=0;paintNums()}
+  if(!cur)return;
+  const dt=Math.min(3,(now-last)/1000);last=now;
+  const moving=(live.cad??live.speed??0)>0;
+  const auto=!paused&&!moving;
+  $('time').style.opacity=paused||auto?.45:1;
+  if(live.kcal!=null){if(kPrev!=null&&live.kcal>kPrev&&!paused)cur.dk=(cur.dk||0)+live.kcal-kPrev;kPrev=live.kcal}
+  if(!paused&&moving){
+    cur.sec+=dt;cur.km+=(live.speed||0)*dt/3600;cur.kj+=(live.watt||0)*dt/1000;
+    cur.kcal=cur.dk||cur.kj; // ohne Gerätewert: 1 kJ Tretarbeit entspricht etwa 1 kcal
+    if(cur.sec-sampleAt>=5||!cur.s.length){sampleAt=cur.sec;cur.s.push([Math.round(cur.sec),Math.round(live.watt||0),Math.round(live.cad||0),+(live.speed||0).toFixed(1),live.hr||0,target.res==null?0:target.res/resDiv()]);chart($('liveChart'),cur.s)}
+    if(now-savedAt>10000&&!cur.demo){savedAt=now;store(CUR,cur)}
+  }
+  guide();paintNums();
+}
+function begin(id){
+  if(cur)return;
+  if(!connected&&!demo){note('Verbinde zuerst deinen Heimtrainer.');scrollTo(0,0);return}
+  note('');try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}
+  cur=fresh();if(id){cur.plan=id;Object.assign(step,{i:-1,adj:0,sent:false,end:false})}
+  scrollTo(0,0);last=Date.now();paused=false;sampleAt=0;kPrev=live.kcal??null;awake(true);buttons();guide();paintPlan()}
+function finish(){
+  const c=cur;cur=null;awake(false);buttons();$('time').style.opacity=1;$('liveChart').hidden=true;
+  try{localStorage.removeItem(CUR)}catch{}
+  if(c.demo)note('Das war eine Demo, sie wird nicht gespeichert.');
+  else if(c.sec<10)note('Training unter 10 Sekunden, nicht gespeichert.');
+  else{keep(c);
+    const adj=Math.round(step.adj||0);
+    if(c.plan&&adj){const b=Math.max(1,Math.min(maxLvl(),base()+adj)),k=el('button','',`Grundstufe auf ${b} ändern`);note(`Du hast den Widerstand um ${Math.abs(adj)} ${Math.abs(adj)===1?'Stufe':'Stufen'} ${adj>0?'erhöht':'gesenkt'}. Soll das für die nächsten Einheiten gelten?`);k.style.marginTop='10px';k.onclick=()=>{setBase(b);note('')};$('note').append(el('br'),k)}
+  }
+  guide();paintNums();paintPlan();
+}
+function keep(c){
+  trainings.unshift(c);
+  if(!store(KEY,trainings))note('Der Browser konnte das Training nicht speichern. Sichere es gleich unten unter „Daten sichern“, bevor du die Seite schließt.');
+  opened=c.id;paintList();
+}
+function buttons(){
+  $('go2').hidden=!!cur||!nextUnit();$('start').textContent=!cur?(nextUnit()?'Planeinheit starten':'Training starten'):paused?'Weiter':'Pause';$('stop').hidden=!cur;
+}
+
+/* ---------- Anzeige ---------- */
+function paintNums(){
+  const v=(k,d)=>live[k]==null?'–':nf(live[k],d);
+  $('nW').textContent=v('watt');$('nC').textContent=v('cad');$('nS').textContent=v('speed',1);$('nH').textContent=v('hr');
+  $('nD').textContent=nf(cur?.km||0,2);$('nK').textContent=nf(cur?.kcal||0);$('time').textContent=dur(cur?.sec||0);
+}
+function paintCtl(){
+  const on=!!demo||(connected&&!!cp),r=range[mode],t=target[mode];
+  document.querySelectorAll('#modes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===mode);b.hidden=!can[b.dataset.m]});
+  $('unit').textContent={res:`Stufe von ${show(r.max)}`,pow:'Watt Zielleistung',inc:'% Steigung'}[mode];
+  $('lvl').textContent=show(t);
+  const s=$('slide');s.min=r.min;s.max=r.max;s.step=r.inc;s.value=t??r.min;
+  $('plus').disabled=!on||t>=r.max&&t!=null;$('minus').disabled=!on||t==null||t<=r.min;s.disabled=!on;
+  if(!on)$('ctlmsg').textContent=connected?'Dieser Heimtrainer lässt sich nicht fernsteuern. Aufzeichnen geht trotzdem.':'Verbinde zuerst deinen Heimtrainer.';
+  else if(t==null)$('ctlmsg').textContent='Tippe auf +, um mit dem niedrigsten Wert zu beginnen.';
+}
+function chart(svg,s){
+  svg.hidden=false;const W=svg.clientWidth||340,H=150,N='http://www.w3.org/2000/svg';svg.replaceChildren();
+  if(s.length<2)return;
+  const top=Math.max(50,...s.map(p=>p[1])),t0=s[0][0],t1=s.at(-1)[0]||1,x=p=>(p[0]-t0)/(t1-t0||1)*W,y=v=>H-22-v/top*(H-46);
+  const add=(n,a,t)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;svg.append(e)};
+  const pts=s.map(p=>x(p).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ');
+  add('polygon',{points:`0,${H-22} ${pts} ${W},${H-22}`,fill:'var(--gold)'});
+  add('polyline',{points:pts,fill:'none',stroke:'var(--ink)','stroke-width':2,'stroke-linejoin':'round'});
+  add('text',{x:0,y:14,fill:'var(--soft)','font-size':13},`Leistung, höchstens ${nf(top===50?Math.max(...s.map(p=>p[1])):top)} Watt`);
+  add('text',{x:0,y:H-5,fill:'var(--soft)','font-size':13},'0:00');
+  add('text',{x:W,y:H-5,fill:'var(--soft)','font-size':13,'text-anchor':'end'},dur(t1));
+}
+const avg=(s,i)=>{const a=s.map(p=>p[i]).filter(v=>v>0);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0};
+let opened=null;
+function paintList(){
+  const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
+  const w=trainings.filter(t=>t.start>=mon.getTime()),sum=k=>w.reduce((a,t)=>a+t[k],0);
+  $('week').textContent=!trainings.length?'Noch kein Training. Verbinde dich, starte und tritt los.':w.length?`Diese Woche: ${w.length} ${w.length===1?'Training':'Trainings'}, ${dur(sum('sec'))}, ${nf(sum('km'),1)} km, ${nf(sum('kcal'))} kcal`:'Diese Woche noch kein Training.';
+  $('list').replaceChildren(...trainings.map(t=>{
+    const box0=document.createElement('div');box0.className='t';const b=document.createElement('button');b.setAttribute('aria-expanded',opened===t.id);
+    const d=new Date(t.start);
+    for(const [n,x] of [['b',d.toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})],['b',dur(t.sec)],['span',`${nf(t.km,2)} km, ${nf(t.kcal)} kcal, Ø ${nf(avg(t.s,1))} Watt`]]){const e=document.createElement(n);e.textContent=x;if(n==='span')e.className='soft';b.append(e)}
+    b.onclick=()=>{opened=opened===t.id?null:t.id;paintList()};box0.append(b);
+    if(opened===t.id){
+      const box=document.createElement('div');box.className='d';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');box.append(svg);
+      if(unit(t.plan))box.append(el('p','',label(t.plan)));const p=document.createElement('p');p.className='soft';const hr=avg(t.s,4),lv=avg(t.s,5);
+      p.textContent=`Ø ${nf(avg(t.s,2))} Umdrehungen/min, Ø ${nf(avg(t.s,3),1)} km/h`+(lv?`, Ø Stufe ${nf(lv,1)}`:'')+(hr?`, Ø Puls ${nf(hr)}`:'');box.append(p);
+      const r=document.createElement('div');r.className='row';
+      const x=document.createElement('button');x.textContent='Für Strava speichern (TCX)';x.onclick=()=>save(`training-${stamp(d)}.tcx`,tcx(t),'application/xml');
+      const k=document.createElement('button');k.textContent='Löschen';k.className='del';k.onclick=()=>{if(k.dataset.s){trainings=trainings.filter(q=>q!==t);store(KEY,trainings);paintList();paintPlan()}else{k.dataset.s=1;k.textContent='Wirklich löschen?'}};
+      r.append(x,k);box.append(r);box0.append(box);requestAnimationFrame(()=>chart(svg,t.s));
+    }
+    return box0}));
+}
+
+/* ---------- Export ---------- */
+const p2=n=>String(n).padStart(2,'0'),stamp=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+async function save(name,text,type){
+  const f=new File([text],name,{type});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function tcx(t){
+  const iso=s=>new Date(t.start+s*1000).toISOString();let km=0,prev=0;
+  const tp=t.s.map(p=>{km+=p[3]*(p[0]-prev)/3600;prev=p[0];return `<Trackpoint><Time>${iso(p[0])}</Time><DistanceMeters>${(km*1000).toFixed(1)}</DistanceMeters>${p[4]?`<HeartRateBpm><Value>${p[4]}</Value></HeartRateBpm>`:''}<Cadence>${Math.min(254,p[2])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${(p[3]/3.6).toFixed(2)}</Speed><Watts>${Math.max(0,p[1])}</Watts></TPX></Extensions></Trackpoint>`}).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>${iso(0)}</Id><Lap StartTime="${iso(0)}"><TotalTimeSeconds>${Math.round(t.sec)}</TotalTimeSeconds><DistanceMeters>${(t.km*1000).toFixed(1)}</DistanceMeters><Calories>${Math.round(t.kcal)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${tp}</Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
+}
+$('bak').onclick=()=>save('heimtrainer-sicherung.json',JSON.stringify(trainings),'application/json');
+$('csv').onclick=()=>save('heimtrainer-trainings.csv','\ufeffStart;Dauer (min);km;kcal;Watt Schnitt;Kadenz Schnitt;Puls Schnitt;Stufe Schnitt\r\n'+trainings.map(t=>{const d=new Date(t.start),n=(v,k)=>v.toFixed(k).replace('.',',');return [`${p2(d.getDate())}.${p2(d.getMonth()+1)}.${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`,n(t.sec/60,1),n(t.km,2),n(t.kcal,0),n(avg(t.s,1),0),n(avg(t.s,2),0),n(avg(t.s,4),0),n(avg(t.s,5),1)].join(';')}).join('\r\n'),'text/csv');
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  try{const a=JSON.parse(await e.target.files[0].text());const ok=a.filter(t=>['id','start','sec','km','kcal'].every(k=>Number.isFinite(t[k]))&&Array.isArray(t.s)&&t.s.every(p=>Array.isArray(p)&&p.length===6&&p.every(Number.isFinite)));
+    const ids=new Set(trainings.map(t=>t.id)),neu=ok.filter(t=>!ids.has(t.id));trainings=[...trainings,...neu].sort((x,y)=>y.start-x.start);
+    note(store(KEY,trainings)?`${neu.length} Trainings geladen.`:'Der Browser konnte die Trainings nicht speichern.');paintList();paintPlan()}
+  catch{note('Diese Datei ist keine gültige Sicherung.')}
+  e.target.value='';scrollTo(0,0)};
+
+/* ---------- Demo ---------- */
+function demoTick(){const l=(target.res??50)/10,c=78+Math.sin(Date.now()/9000)*7;onData({cad:Math.round(c),speed:18+l*.9,watt:Math.round(mode==='pow'&&target.pow?target.pow:40+l*13+Math.sin(Date.now()/4000)*6)})}
+$('demo').onclick=()=>{if(connected||cur)return note('Beende zuerst das Training und trenne die Verbindung.');range.res={...RES0};applyMax();demo=true;target.res=50;note('');status();paintCtl();scrollTo(0,0)};
+
+/* ---------- Bedienung ---------- */
+$('conn').onclick=()=>{if(demo){if(cur)finish();demo=null;live={};liveAt=0;target.res=null;status();paintCtl();paintNums()}else if(connected){wanted=false;dev.gatt.disconnect()}else if(!busy)connect()};
+$('start').onclick=()=>{if(!cur)begin(nextUnit());else{paused=!paused;last=Date.now();if(!cur.demo)store(CUR,cur);awake(!paused);buttons()}};
+$('stop').onclick=finish;$('free').onclick=()=>begin();
+$('plus').onclick=()=>step(1);$('minus').onclick=()=>step(-1);
+$('slide').oninput=e=>$('lvl').textContent=show(+e.target.value);
+$('slide').onchange=e=>{const v=+e.target.value;if(cur?.plan&&mode==='res'&&target.res!=null)step.adj+=(v-target.res)/resDiv();setTarget(v)};
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;paintCtl()});
+$('maxl').value=cfg.max;$('fmt').value=cfg.fmt;
+$('maxl').onchange=e=>{cfg.max=e.target.value;store(SET,cfg);applyMax();paintCtl();if(!cfg.max&&connected)note('Gilt ab der nächsten Verbindung.')};
+$('fmt').onchange=e=>{cfg.fmt=e.target.value;store(SET,cfg)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('log'));$('copy').textContent='Markiert, bitte kopieren'}setTimeout(()=>$('copy').textContent='Protokoll kopieren',2500)};
+addEventListener('pagehide',()=>{if(cur&&!cur.demo)store(CUR,cur)});
+
+const rest=load(CUR,null);
+if(rest){try{localStorage.removeItem(CUR)}catch{}if(rest.sec>=10&&!trainings.some(t=>t.id===rest.id)){keep(rest);note('Dein unterbrochenes Training wurde gespeichert.')}}
+if(!navigator.bluetooth)note(/iPhone|iPad/.test(navigator.userAgent)?'Hier ist kein Bluetooth verfügbar. Öffne die Seite am iPhone im kostenlosen Browser „Bluefy“.':'Hier ist kein Bluetooth verfügbar. Öffne die Datei in Chrome oder Edge.');
+status();paintCtl();paintNums();paintList();paintPlan();
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
