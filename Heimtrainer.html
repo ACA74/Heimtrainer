@@ -108,7 +108,7 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 </head>
 <body>
 <div id="top"><div class="w">
-<header><div><h1 id="title">Heimtrainer</h1><p id="state" role="status">Nicht verbunden</p><p id="bstate" hidden></p></div><div class="btns"><button id="conn" class="off" aria-label="Ergometer verbinden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="14" r="4.2"/><path d="M3 21h18M7.5 14l8-2M14 5.5l2.5 15.5M11 5.5h6M7.5 14L5.8 3.5h3.7"/></svg></button><button id="belt" class="off" aria-label="Pulsgurt verbinden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9-9.3C1.9 7.6 4 4.5 7.2 4.5c2 0 3.7 1.1 4.8 2.9 1.1-1.8 2.8-2.9 4.8-2.9 3.2 0 5.3 3.1 4.2 6.7-1.5 4.7-9 9.3-9 9.3z"/><path d="M6.5 12H9l1.6-3 2.5 5.3 1.4-2.3h3"/></svg></button><button id="menuB" aria-expanded="false" aria-controls="menu" aria-label="Menü"><span></span><span></span><span></span></button></div></header>
+<header><div><h1 id="title">Heimtrainer</h1><p id="state" role="status">Nicht verbunden</p><p id="bstate" hidden></p></div><div class="btns"><button id="conn" class="off" aria-label="Ergometer verbinden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="14" r="4.2"/><path d="M3 21h18M7.5 14l8-2M14 5.5l2.5 15.5M11 5.5h6M7.5 14L5.8 3.5h3.7"/></svg></button><button id="belt" class="off" aria-label="Pulsmesser verbinden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9-9.3C1.9 7.6 4 4.5 7.2 4.5c2 0 3.7 1.1 4.8 2.9 1.1-1.8 2.8-2.9 4.8-2.9 3.2 0 5.3 3.1 4.2 6.7-1.5 4.7-9 9.3-9 9.3z"/><path d="M6.5 12H9l1.6-3 2.5 5.3 1.4-2.3h3"/></svg></button><button id="menuB" aria-expanded="false" aria-controls="menu" aria-label="Menü"><span></span><span></span><span></span></button></div></header>
 <nav id="menu" hidden aria-label="Seiten"><a href="#training">Training<small>Fahren, Route, Trainingsplan</small></a><a href="#fortschritt">Mein Fortschritt<small>Stand im Trainingsplan, Ausdauertest, Gewicht, alle Trainings</small></a><a href="#profil">Mein Profil<small id="mprof"></small></a></nav>
 <button id="back" hidden></button>
 <div id="note" hidden></div>
@@ -236,7 +236,7 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 
 <script>
 /* Online-Speicher: hier die zwei Angaben aus Supabase eintragen (niemals den Secret Key!) */
-const VERSION='29.12.2026, 20:40';
+const VERSION='30.12.2026, 14:30';
 const SUPA_URL='https://zriwxtlfjkltliivyzil.supabase.co';
 const SUPA_KEY='sb_publishable_K6y_Oyx_HelQVIr-UQnJSA_pRGN9N6f';
 {
@@ -294,28 +294,32 @@ function onData(o){
 }
 
 /* ---------- Verbindung ---------- */
+// Bluefy am iPhone braucht die volle 128-Bit-Kennung und liefert Fehler als Zahl oder Text statt als Error
+const U=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
+const why=e=>e==null?'unbekannter Fehler':typeof e!=='object'?`Code ${e}`:e.message||e.name||(e.code!=null?`Code ${e.code}`:JSON.stringify(e));
+const closed=e=>e?.name==='NotFoundError'||[2,'2'].includes(e)||/cancel/i.test(why(e));
+const allBtn=go=>{const b=el('button','','Alle Geräte anzeigen');b.style.marginTop='10px';b.onclick=go;$('note').append(el('br'),b)};
 async function connect(all){
   if(!navigator.bluetooth){
     note(/iPhone|iPad/.test(navigator.userAgent)?'Dieser Browser kann kein Bluetooth. Öffne die Seite am iPhone im kostenlosen Browser „Bluefy“.':'Dieser Browser kann kein Bluetooth. Öffne die Datei in Chrome oder Edge.');return}
   note('');
   try{
-    dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[0x1826]}:{filters:[{services:[0x1826]}]});
+    dev=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[U(0x1826)]}:{filters:[{services:[U(0x1826)]}],optionalServices:[U(0x1826)]});
   }catch(e){
-    log('Auswahl: '+e.message);
-    if(e.name==='NotFoundError'){note('Kein Gerät ausgewählt. Tritt kurz in die Pedale, schließe andere Apps wie Kinomap oder Domyos und versuche es noch einmal. ');
-      if(!all){const b=document.createElement('button');b.textContent='Alle Geräte anzeigen';b.style.marginTop='10px';b.onclick=()=>connect(true);$('note').append(document.createElement('br'),b)}}
-    else note('Bluetooth ist nicht verfügbar: '+e.message);
+    log('Auswahl: '+why(e));
+    note((closed(e)?'Kein Gerät ausgewählt.':`Die Gerätesuche ist fehlgeschlagen (${why(e)}).`)+' Prüfe, ob Bluetooth am Handy an und für diesen Browser erlaubt ist. Tritt kurz in die Pedale und schließe andere Apps wie Kinomap oder Domyos.');
+    if(!all)allBtn(()=>connect(true));
     return;
   }
   dev.addEventListener('gattserverdisconnected',lost);
   wanted=true;
-  try{await open()}catch(e){wanted=false;log('Fehler: '+e.message);try{dev.gatt.disconnect()}catch{}note('Verbindung fehlgeschlagen: '+e.message);status()}
+  try{await open()}catch(e){wanted=false;log('Fehler: '+why(e));try{dev.gatt.disconnect()}catch{}note('Verbindung fehlgeschlagen: '+why(e));status()}
 }
 async function open(){
   $('state').textContent='Ergometer: verbinde …';$('conn').classList.add('wait');log('Verbinde mit '+(dev.name||'Gerät'));
-  const srv=await dev.gatt.connect(), s=await srv.getPrimaryService(0x1826);
-  const get=async u=>{try{return await s.getCharacteristic(u)}catch{log('Fehlt: 0x'+u.toString(16));return null}};
-  const read=async u=>{const c=await get(u);if(!c)return null;try{const v=await c.readValue();log('0x'+u.toString(16)+': '+hex(v));return v}catch(e){log('Lesen 0x'+u.toString(16)+': '+e.message);return null}};
+  const srv=await dev.gatt.connect(), s=await srv.getPrimaryService(U(0x1826));
+  const get=async u=>{try{return await s.getCharacteristic(U(u))}catch{log('Fehlt: 0x'+u.toString(16));return null}};
+  const read=async u=>{const c=await get(u);if(!c)return null;try{const v=await c.readValue();log('0x'+u.toString(16)+': '+hex(v));return v}catch(e){log('Lesen 0x'+u.toString(16)+': '+why(e));return null}};
   const ft=await read(0x2acc);
   can={res:true,pow:true,inc:true};
   if(ft&&ft.byteLength>=8){const t=ft.getUint32(4,true);if(t)can={res:!!(t&4),pow:!!(t&8),inc:!!(t&8192)}}
@@ -331,7 +335,7 @@ async function open(){
   await d.startNotifications();
   cp=await get(0x2ad9);
   if(cp){cp.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;log('Antwort: '+hex(v));if(v.byteLength>=3&&v.getUint8(0)===0x80&&reply&&reply.op===v.getUint8(1))reply.ok(v.getUint8(2))});
-    try{await cp.startNotifications()}catch(e){log('Antworten nicht abonnierbar: '+e.message)}
+    try{await cp.startNotifications()}catch(e){log('Antworten nicht abonnierbar: '+why(e))}
     connected=true;await send([0]);
   }
   connected=true;scale=null;target={res:null,pow:null,inc:null};
@@ -343,7 +347,7 @@ async function lost(){
   if(!wanted||busy)return;
   busy=true;
   for(let i=1;i<=6&&wanted;i++){$('state').textContent=`Verbindung verloren, neuer Versuch ${i} von 6 …`;await wait(i*1200);
-    try{await open();if(dev.gatt.connected)break}catch(e){log('Neuer Versuch: '+e.message)}}
+    try{await open();if(dev.gatt.connected)break}catch(e){log('Neuer Versuch: '+why(e))}}
   busy=false;
   if(!connected&&wanted){wanted=false;status();note('Der Heimtrainer ist nicht mehr erreichbar. Dein Training bleibt gespeichert. Tippe oben auf das Rad-Symbol, um weiterzumachen.')}
 }
@@ -365,7 +369,7 @@ function useBelt(){ // Der Gurt hat Vorrang vor dem Puls des Heimtrainers, veral
 }
 function paintBelt(){
   const b=belt,n=b?.dev.name||'Pulsgurt',t=!b?'':!b.ok?`${n}: verbinde …`:!b.shown?`${n}: warte auf Puls${b.skin===false?', kein Hautkontakt':''}`:`${n}${b.akku!=null?`, Akku ${b.akku} %`:' verbunden'}`,k=$('belt');
-  k.classList.toggle('off',!b?.ok);k.classList.toggle('wait',!!b&&!b.ok);k.setAttribute('aria-label',b?.ok?'Pulsgurt verbunden, trennen':b?'Pulsgurt wird verbunden, abbrechen':'Pulsgurt verbinden');
+  k.classList.toggle('off',!b?.ok);k.classList.toggle('wait',!!b&&!b.ok);k.setAttribute('aria-label',b?.ok?'Pulsmesser verbunden, trennen':b?'Pulsmesser wird verbunden, abbrechen':'Pulsmesser verbinden');
   if($('bstate').textContent!==t)$('bstate').textContent=t;$('bstate').hidden=!t;
 }
 // Kleine Symbole trifft man leicht aus Versehen: vor dem Trennen nachfragen
@@ -376,29 +380,32 @@ function onBelt(b,v){
   if(belt===b){useBelt();paintNums()}
 }
 async function openBelt(b){
-  const g=await b.dev.gatt.connect(),c=await(await g.getPrimaryService(0x180d)).getCharacteristic(0x2a37);
-  c.addEventListener('characteristicvaluechanged',b.fn);await c.startNotifications();
+  const g=await b.dev.gatt.connect();b.step='dienst';const c=await(await g.getPrimaryService(U(0x180d))).getCharacteristic(U(0x2a37));
+  b.step='';c.addEventListener('characteristicvaluechanged',b.fn);await c.startNotifications();
   if(belt!==b){b.dev.gatt.disconnect();return}
   b.ok=true;paintBelt();log('Pulsgurt verbunden: '+(b.dev.name||'ohne Namen'));
-  try{b.akku=(await(await(await g.getPrimaryService(0x180f)).getCharacteristic(0x2a19)).readValue()).getUint8(0);paintBelt()}catch{}
+  try{b.akku=(await(await(await g.getPrimaryService(U(0x180f))).getCharacteristic(U(0x2a19))).readValue()).getUint8(0);paintBelt()}catch{}
 }
 async function beltLost(b){
   b.ok=false;b.hr=0;if(belt!==b)return;useBelt();paintNums();log('Pulsgurt getrennt');
   if(b.busy)return;b.busy=true;
-  for(let i=1;i<=8&&belt===b&&!b.ok;i++){await wait(i*1200);if(belt!==b)break;try{await openBelt(b)}catch(e){log('Pulsgurt, neuer Versuch: '+e.message)}}
+  for(let i=1;i<=8&&belt===b&&!b.ok;i++){await wait(i*1200);if(belt!==b)break;try{await openBelt(b)}catch(e){log('Pulsgurt, neuer Versuch: '+why(e))}}
   b.busy=false;if(belt===b&&!b.ok){belt=null;paintBelt();note('Der Pulsgurt ist nicht mehr erreichbar. Dein Training läuft weiter. Tippe oben auf das Herz-Symbol, um es noch einmal zu versuchen.')}
 }
-$('belt').onclick=async()=>{
+$('belt').onclick=()=>pickBelt();
+async function pickBelt(all){
   const drop=()=>{const b=belt;if(!b)return;if(b.shown)delete live.hr;belt=null;try{b.dev.gatt.disconnect()}catch{}paintBelt();paintNums()};
   if(belt)return belt.ok?askOff('Pulsgurt',drop):drop();
   if(!navigator.bluetooth)return note(/iPhone|iPad/.test(navigator.userAgent)?'Dieser Browser kann kein Bluetooth. Öffne die Seite am iPhone im kostenlosen Browser „Bluefy“.':'Dieser Browser kann kein Bluetooth. Öffne die Seite in Chrome oder Edge.');
   note('');let d;
-  try{d=await navigator.bluetooth.requestDevice({filters:[{services:[0x180d]}],optionalServices:[0x180f]})}
-  catch(e){log('Pulsgurt: '+e.message);return note(e.name==='NotFoundError'?'Kein Pulsgurt ausgewählt. Feuchte die Kontakte an, leg den Gurt um und schließe andere Apps, die ihn benutzen.':'Bluetooth ist nicht verfügbar: '+e.message)}
+  try{d=await navigator.bluetooth.requestDevice(all?{acceptAllDevices:true,optionalServices:[U(0x180d),U(0x180f)]}:{filters:[{services:[U(0x180d)]}],optionalServices:[U(0x180d),U(0x180f)]})}
+  catch(e){log('Pulsgurt: '+why(e));
+    note((closed(e)?'Kein Pulsmesser ausgewählt.':`Die Gerätesuche ist fehlgeschlagen (${why(e)}).`)+' Leg ihn an und schalte bei einem Armband die Pulsübertragung ein. Ist er in den iPhone-Einstellungen oder in einer anderen App verbunden, trenne ihn dort.');
+    if(!all)allBtn(()=>pickBelt(true));return}
   const b=belt={dev:d,hr:0,at:0,ok:false};b.fn=e=>onBelt(b,e.target.value);paintBelt();
   d.addEventListener('gattserverdisconnected',()=>beltLost(b));b.busy=true;
-  try{await openBelt(b);b.busy=false}catch(e){log('Pulsgurt: '+e.message);try{d.gatt.disconnect()}catch{}if(belt===b){belt=null;paintBelt();note('Der Pulsgurt lässt sich nicht verbinden: '+e.message)}}
-};
+  try{await openBelt(b);b.busy=false}catch(e){log('Pulsgurt: '+why(e));try{d.gatt.disconnect()}catch{}if(belt===b){belt=null;paintBelt();note(b.step==='dienst'?`„${d.name||'Dieses Gerät'}“ sendet keinen Puls im Bluetooth-Standard. Schalte in der App des Herstellers die Pulsübertragung ein, falls es das gibt.`:`Der Pulsmesser lässt sich nicht verbinden (${why(e)}).`)}}
+}
 
 /* ---------- Befehle ---------- */
 let reply=null, running=false;
@@ -434,7 +441,7 @@ async function setTarget(raw){
       if(c===5){await send([0]);c=await command(n.m,n.raw)}
       setAt=Date.now();
       $('ctlmsg').textContent=c===1?'Vom Heimtrainer bestätigt.':c===0?'Gesendet, der Heimtrainer hat nicht geantwortet.':c===5?'Der Heimtrainer gibt die Steuerung nicht frei. Schließe andere Trainings-Apps.':'Der Heimtrainer hat den Wert abgelehnt. Probiere eine andere Steuerungsart oder das Befehlsformat in den Einstellungen.';
-    }catch(e){log('Senden fehlgeschlagen: '+e.message);$('ctlmsg').textContent='Senden fehlgeschlagen. Versuche es noch einmal.'}
+    }catch(e){log('Senden fehlgeschlagen: '+why(e));$('ctlmsg').textContent='Senden fehlgeschlagen. Versuche es noch einmal.'}
   }
   running=false;
 }
