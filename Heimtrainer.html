@@ -22,7 +22,7 @@ button:disabled{opacity:.35;cursor:default}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 #top{background:var(--gold);color:var(--on);padding-block:14px 0}
-.btns{display:flex;gap:8px;flex:none}#menuB{width:44px;min-height:44px;padding:0;display:grid;align-content:center;justify-items:center;gap:5px}#menuB span{width:20px;height:2.5px;border-radius:2px;background:currentColor}
+.btns{display:flex;gap:8px;flex:none}#menuB{width:44px;height:44px;min-height:44px;padding:0;display:grid;align-content:center;justify-items:center;gap:5px}#menuB span{width:20px;height:2.5px;border-radius:2px;background:currentColor}
 #menu{margin-top:12px;border-radius:12px;background:var(--on);overflow:hidden}#menu a{display:block;padding:13px 16px;color:#fff;font-weight:650;font-size:18px;text-decoration:none;border-top:1px solid #3d3a2e}#menu a:first-child{border:0}#menu a[aria-current]{background:#34301f}
 #menu small{display:block;font-weight:400;font-size:14px;color:#cfc9b5}#back{width:100%;margin-top:12px;background:var(--on);color:#fff;border-color:var(--on)}
 #tools{padding-block:28px 48px}.sub #top{padding-bottom:16px}.sub #note{margin-bottom:0}
@@ -39,7 +39,8 @@ button:disabled{opacity:.35;cursor:default}
 .bar i{height:14px;border-radius:4px;background:var(--line);overflow:hidden}.bar i b{display:block;height:100%;background:#e0a800}.bar i.now{outline:2px solid var(--ink);outline-offset:1px}
 .pick span{display:block}
 #ver{margin-top:18px}
-#conn,#belt{width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:#1b7f3b;border-color:#1b7f3b;color:#fff}#conn.off,#belt.off{background:#b3261e;border-color:#b3261e}
+.lanes{margin-bottom:8px;outline:none;touch-action:pan-y;cursor:crosshair;border-radius:6px}.lanes:focus-visible{outline:3px solid #1b5cff}.lanes text{font-size:13px;fill:var(--soft)}.lanes .nm{fill:var(--ink);font-weight:650;font-size:14px}.lanes .vl{fill:var(--ink)}
+#conn,#belt{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:#1b7f3b;border-color:#1b7f3b;color:#fff}#conn.off,#belt.off{background:#b3261e;border-color:#b3261e}
 #conn.wait,#belt.wait{animation:wait 1s ease-in-out infinite alternate}@keyframes wait{to{opacity:.45}}@media(prefers-reduced-motion:reduce){#conn.wait,#belt.wait{animation:none;opacity:.7}}
 #top .btns svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#top .btns{gap:6px}#top h1{font-size:20px;line-height:1.2}#bstate{font-size:14px}
 #note{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--on);color:#fff;font-size:15px}
@@ -81,6 +82,7 @@ button:disabled{opacity:.35;cursor:default}
 .big{font-size:32px;font-weight:750;line-height:1.15}.chk{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;margin-top:12px}.chk input{width:24px;height:24px;margin:0;accent-color:#e0a800}
 #tbox{margin-top:12px;padding:16px;border:2px solid var(--line);border-radius:12px}#tbox ul{margin:8px 0;padding-left:20px}
 .ln{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-block:8px}.ln button{min-height:44px;font-size:14px;padding:6px 12px}
+#gStop{display:block;width:100%;margin-top:14px;background:#b3261e;border-color:#b3261e;color:#fff}#gHalt{margin-top:12px;padding:12px;background:#fff;color:#17150c;border-radius:10px}#gHalt button{display:block;width:100%;margin-top:10px}
 #gAsk{margin-top:12px;padding:12px;background:var(--gold);color:var(--on);border-radius:10px}#gAsk .row{margin-top:10px}#gAsk button{flex:1}
 #due{margin-top:10px;width:100%}
 #ctl{padding-block:24px;border-bottom:1px solid var(--line)}
@@ -120,7 +122,7 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 <div><b id="nW">–</b><span>Watt</span></div><div><b id="nC">–</b><span>Umdrehungen/min</span></div><div><b id="nS">–</b><span>km/h</span></div>
 <div><b id="nD">0,00</b><span>km</span></div><div><b id="nK">0</b><span>kcal</span></div><div><b id="nH">–</b><span id="nHl">Puls</span></div>
 </div>
-<div id="guide" hidden><div class="row"><div id="gName"></div><div id="gLeft"></div></div><p id="gHint"></p><div id="gHr" hidden><span id="gHrT"></span><div id="gBar"><i></i><b></b></div></div><div class="prof" id="gProf"></div><p id="gNext"></p><div id="gAsk" hidden><b id="gQ"></b><div class="row"><button id="gYes" class="full">Ja, geht gut</button><button id="gNo">Nein, zu schwer</button></div></div><svg id="gElev" hidden role="img" aria-label="Höhenprofil mit deiner Position"></svg></div>
+<div id="guide" hidden><div class="row"><div id="gName"></div><div id="gLeft"></div></div><p id="gHint"></p><div id="gHr" hidden><span id="gHrT"></span><div id="gBar"><i></i><b></b></div></div><div class="prof" id="gProf"></div><p id="gNext"></p><div id="gAsk" hidden><b id="gQ"></b><div class="row"><button id="gYes" class="full">Ja, geht gut</button><button id="gNo">Nein, zu schwer</button></div></div><button id="gStop" hidden>Test abbrechen</button><div id="gHalt" hidden><b id="gHaltT"></b><button id="gEnd" class="full">Reden geht nicht mehr, Test auswerten</button><button id="gAbort">Ohne Ergebnis abbrechen</button><button id="gBack">War ein Versehen, weiter testen</button></div><svg id="gElev" hidden role="img" aria-label="Höhenprofil mit deiner Position"></svg></div>
 <div id="wk" hidden></div>
 <p id="next" hidden></p>
 <div id="go"><button id="start" class="full">Training starten</button><button id="stop" hidden>Beenden</button></div>
@@ -174,7 +176,7 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 <div id="tres"></div>
 <button id="topen" style="margin-top:12px">Ausdauertest starten</button>
 <div id="tbox" hidden>
-<p>Der Widerstand steigt alle 2 Minuten um eine Stufe. Du fährst nur so lange, bis du nicht mehr locker in ganzen Sätzen reden kannst. Das dauert etwa 15 bis 25 Minuten, du musst dich nicht verausgaben.</p>
+<p>Der Widerstand steigt alle 2 Minuten um eine Stufe. Du fährst nur so lange, bis du nicht mehr locker in ganzen Sätzen reden kannst. Das dauert etwa 15 bis 25 Minuten, du musst dich nicht verausgaben. Abbrechen kannst du jederzeit.</p>
 <ul><li>Tritt durchgehend mit etwa 70 Umdrehungen.</li><li>Teste immer unter gleichen Bedingungen: gleiche Tageszeit, ausgeruht, am Vortag kein hartes Training.</li><li>Iss 2 bis 3 Stunden vorher etwas, teste nicht nüchtern.</li></ul>
 <label for="tyr"><b>Geburtsjahr (freiwillig)</b></label><p class="soft">Mit Pulsgurt oder Puls vom Rad berechnet die App deine Pulsbereiche und beendet die App den Test bei 85 % des geschätzten Höchstpulses.</p><input id="tyr" type="number" inputmode="numeric" min="1920" max="2020" style="max-width:160px">
 <label class="chk"><input type="checkbox" id="tc1"><span>Ich habe keine Herz-Kreislauf-Erkrankung und keine Beschwerden wie Brustschmerz, Schwindel oder Atemnot, oder mein Arzt hat mir das Training erlaubt.</span></label>
@@ -236,7 +238,7 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 
 <script>
 /* Online-Speicher: hier die zwei Angaben aus Supabase eintragen (niemals den Secret Key!) */
-const VERSION='30.12.2026, 14:30';
+const VERSION='01.01.2027, 20:45';
 const SUPA_URL='https://zriwxtlfjkltliivyzil.supabase.co';
 const SUPA_KEY='sb_publishable_K6y_Oyx_HelQVIr-UQnJSA_pRGN9N6f';
 {
@@ -360,16 +362,19 @@ function status(){
 /* ---------- Pulsgurt (Bluetooth Heart Rate, 0x180D) ---------- */
 let hrAt0=0; // letzter Puls vom Heimtrainer
 let belt=null; // {dev, hr, at, ok verbunden, want, akku, skin}
-function useBelt(){ // Der Gurt hat Vorrang vor dem Puls des Heimtrainers, veraltete Werte verschwinden
+const bikeHr=()=>!!live.hr&&!belt?.shown&&Date.now()-hrAt0<=6000; // Armband ist mit dem Heimtrainer verbunden
+function useBelt(){ // Ein eigener Pulsmesser hat Vorrang vor dem Puls des Heimtrainers, veraltete Werte verschwinden
   if(live.hr&&!belt?.shown&&Date.now()-hrAt0>6000)delete live.hr;
-  if(!belt)return;
-  if(belt.ok&&belt.hr&&Date.now()-belt.at<6000){live.hr=belt.hr;belt.shown=true}
-  else if(belt.shown){delete live.hr;belt.shown=false}
+  if(belt){
+    if(belt.ok&&belt.hr&&Date.now()-belt.at<6000){live.hr=belt.hr;belt.shown=true}
+    else if(belt.shown){delete live.hr;belt.shown=false}
+  }
   paintBelt();
 }
 function paintBelt(){
-  const b=belt,n=b?.dev.name||'Pulsgurt',t=!b?'':!b.ok?`${n}: verbinde …`:!b.shown?`${n}: warte auf Puls${b.skin===false?', kein Hautkontakt':''}`:`${n}${b.akku!=null?`, Akku ${b.akku} %`:' verbunden'}`,k=$('belt');
-  k.classList.toggle('off',!b?.ok);k.classList.toggle('wait',!!b&&!b.ok);k.setAttribute('aria-label',b?.ok?'Pulsmesser verbunden, trennen':b?'Pulsmesser wird verbunden, abbrechen':'Pulsmesser verbinden');
+  const b=belt,v=bikeHr(),n=b?.dev.name||'Pulsmesser',t=b?(!b.ok?`${n}: verbinde …`:!b.shown?`${n}: warte auf Puls${b.skin===false?', kein Hautkontakt':''}`:`${n}${b.akku!=null?`, Akku ${b.akku} %`:' verbunden'}`):v?'Puls über Ergometer':'',k=$('belt');
+  const a=b?.ok?'Pulsmesser verbunden, trennen':b?'Pulsmesser wird verbunden, abbrechen':v?'Puls kommt über das Ergometer':'Pulsmesser verbinden';
+  k.classList.toggle('off',!b?.ok&&!v);k.classList.toggle('wait',!!b&&!b.ok);if(k.getAttribute('aria-label')!==a)k.setAttribute('aria-label',a);
   if($('bstate').textContent!==t)$('bstate').textContent=t;$('bstate').hidden=!t;
 }
 // Kleine Symbole trifft man leicht aus Versehen: vor dem Trennen nachfragen
@@ -392,7 +397,10 @@ async function beltLost(b){
   for(let i=1;i<=8&&belt===b&&!b.ok;i++){await wait(i*1200);if(belt!==b)break;try{await openBelt(b)}catch(e){log('Pulsgurt, neuer Versuch: '+why(e))}}
   b.busy=false;if(belt===b&&!b.ok){belt=null;paintBelt();note('Der Pulsgurt ist nicht mehr erreichbar. Dein Training läuft weiter. Tippe oben auf das Herz-Symbol, um es noch einmal zu versuchen.')}
 }
-$('belt').onclick=()=>pickBelt();
+$('belt').onclick=()=>{
+  if(belt||!bikeHr())return pickBelt();
+  note('Dein Puls kommt schon über das Ergometer, du musst hier nichts verbinden.');const x=el('div','row'),a=el('button','','Alles klar'),b=el('button','','Anderen Pulsmesser verbinden');x.style.marginTop='10px';a.onclick=()=>note('');b.onclick=()=>pickBelt();x.append(a,b);$('note').append(x);scrollTo(0,0);
+};
 async function pickBelt(all){
   const drop=()=>{const b=belt;if(!b)return;if(b.shown)delete live.hr;belt=null;try{b.dev.gatt.disconnect()}catch{}paintBelt();paintNums()};
   if(belt)return belt.ok?askOff('Pulsgurt',drop):drop();
@@ -586,7 +594,7 @@ function begin(id,rt,tst){
   cur=fresh();if(id){cur.plan=id;Object.assign(step,{i:-1,adj:0,sent:false,end:false,ha:{1:0,2:0,3:0,4:0},hr:[],last:0,msg:''})}if(rt)startRide(rt);if(tst)startTest();
   scrollTo(0,0);last=Date.now();paused=false;sampleAt=0;kPrev=live.kcal??null;awake(true);buttons();guide();paintPlan()}
 function finish(){
-  if(ride)endRide();const c=cur,tt=test;cur=null;test=null;$('gAsk').hidden=true;awake(false);buttons();$('time').style.opacity=1;$('liveChart').hidden=true;
+  if(ride)endRide();const c=cur,tt=test;cur=null;test=null;$('gAsk').hidden=$('gStop').hidden=$('gHalt').hidden=true;awake(false);buttons();$('time').style.opacity=1;$('liveChart').hidden=true;
   try{localStorage.removeItem(CUR)}catch{}
   if(c.demo)note('Das war eine Demo, sie wird nicht gespeichert.');
   else if(c.sec<10)note('Training unter 10 Sekunden, nicht gespeichert.');
@@ -624,6 +632,33 @@ function paintCtl(){
   else if(!on)$('ctlmsg').textContent=connected?'Dieser Heimtrainer lässt sich nicht fernsteuern. Aufzeichnen geht trotzdem.':'Verbinde zuerst deinen Heimtrainer: Tippe oben auf das Rad-Symbol.';
   else if(t==null)$('ctlmsg').textContent='Tippe auf +, um zu beginnen.';
 }
+// Gespeichertes Training: vier Kurven mit gemeinsamer Zeitachse, jede mit eigener Skala. Farben auf Farbsehschwäche geprüft.
+const LANES=[['Leistung','Watt',1,0,'light-dark(#c98500,#d28e05)'],['Tempo','km/h',3,1,'light-dark(#257de0,#338ced)'],['Puls','Schläge/min',4,0,'light-dark(#dc3c3d,#eb6263)'],['Trittfrequenz','U/min',2,0,'light-dark(#00a27f,#00a888)']];
+function lanes(svg,s){
+  const N='http://www.w3.org/2000/svg',L=LANES.filter(l=>s.some(p=>p[l[2]]>0)),W=svg.clientWidth||340,LH=78,H=L.length*LH+20;
+  svg.classList.add('lanes');svg.style.height=H+'px';svg.replaceChildren();if(s.length<2||!L.length){svg.style.height='0';return}
+  const mk=(n,a,t,c)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;if(c)e.setAttribute('class',c);svg.append(e);return e};
+  const t0=s[0][0],t1=s.at(-1)[0],x=t=>3+(t-t0)/(t1-t0||1)*(W-6),out=[];
+  L.forEach(([n,u,i,d,c],k)=>{
+    const o=k*LH,v=s.map(p=>p[i]).filter(q=>q>0),hi=Math.max(...v),lo=Math.min(...v),b=i===4?lo-5:0,y=q=>o+70-(q-b)/((hi+(i===4?5:0))-b||1)*42;
+    mk('line',{x1:0,x2:W,y1:o+70,y2:o+70,stroke:'var(--line)','stroke-width':1});
+    let path='',pen=false;for(const p of s){const ok=i===4?p[i]>0:p[i]>=0;if(!ok){pen=false;continue}path+=(pen?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[i]).toFixed(1);pen=true}
+    mk('path',{d:path,fill:'none',style:`stroke:${c}`,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
+    mk('line',{x1:0,x2:14,y1:o+12,y2:o+12,style:`stroke:${c}`,'stroke-width':4,'stroke-linecap':'round'});
+    mk('text',{x:22,y:o+17},n,'nm');
+    const rest=`Ø ${nf(v.reduce((a,q)=>a+q,0)/v.length,d)}, ${i===4?nf(lo,d)+' bis '+nf(hi,d):'höchstens '+nf(hi,d)} ${i===4?'':u}`.trim(),tx=mk('text',{x:W,y:o+17,'text-anchor':'end'},rest,'vl');
+    out.push({i,d,u,y,tx,rest,dot:mk('circle',{r:4.5,style:`fill:${c}`,stroke:'var(--bg)','stroke-width':2,visibility:'hidden'})});
+  });
+  mk('text',{x:0,y:H-4},'0:00');const mid=mk('text',{x:W/2,y:H-4,'text-anchor':'middle'},'Tippe oder ziehe für Einzelwerte');mk('text',{x:W,y:H-4,'text-anchor':'end'},dur(t1));
+  const cur1=mk('line',{y1:22,y2:H-18,stroke:'var(--ink)','stroke-width':1,visibility:'hidden'});let at1=-1;
+  const point=k=>{at1=Math.max(0,Math.min(s.length-1,k));const p=s[at1],X=x(p[0]);cur1.setAttribute('x1',X);cur1.setAttribute('x2',X);cur1.setAttribute('visibility','visible');mid.textContent=`Bei ${dur(p[0])}`;
+    for(const o of out){const ok=o.i===4?p[4]>0:true;o.tx.textContent=ok?`${nf(p[o.i],o.d)} ${o.u}`:'kein Wert';o.dot.setAttribute('visibility',ok?'visible':'hidden');if(ok){o.dot.setAttribute('cx',X);o.dot.setAttribute('cy',o.y(p[o.i]))}}};
+  const clear=()=>{at1=-1;cur1.setAttribute('visibility','hidden');mid.textContent='Tippe oder ziehe für Einzelwerte';for(const o of out){o.tx.textContent=o.rest;o.dot.setAttribute('visibility','hidden')}};
+  const move=e=>{const q=svg.getBoundingClientRect(),t=t0+(e.clientX-q.left-3)/(q.width-6)*(t1-t0);let a=0,z=s.length-1;while(z-a>1){const m=(a+z)>>1;if(s[m][0]<t)a=m;else z=m}point(t-s[a][0]<s[z][0]-t?a:z)};
+  svg.onpointerdown=svg.onpointermove=move;svg.onpointerleave=e=>{if(e.pointerType==='mouse')clear()};svg.onblur=clear;
+  svg.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();point(at1<0?0:at1+k*Math.max(1,Math.round(s.length/60)))}else if(e.key==='Escape')clear()};
+  svg.setAttribute('tabindex','0');svg.setAttribute('role','img');svg.setAttribute('aria-label','Verlauf im Training. '+out.map((o,k)=>L[k][0]+': '+o.rest).join('. '));
+}
 function chart(svg,s){
   svg.hidden=false;const W=svg.clientWidth||340,H=150,N='http://www.w3.org/2000/svg';svg.replaceChildren();
   if(s.length<2)return;
@@ -651,11 +686,11 @@ function paintList(){
     if(opened===t.id){
       const box=document.createElement('div');box.className='d';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');box.append(svg);
       if(t.test)box.append(el('p','','Ausdauertest'));if(t.route&&Number.isFinite(t.route.km))box.append(el('p','',`Route ${t.route.n}: ${nf(Math.min(t.km,t.route.km),1)} von ${nf(t.route.km,1)} km, ${nf(+t.route.up||0)} Höhenmeter`));if(unit(t.plan))box.append(el('p','',label(t.plan)));const p=document.createElement('p');p.className='soft';const hr=avg(t.s,4),lv=avg(t.s,5);
-      p.textContent=`Ø ${nf(avg(t.s,2))} Umdrehungen/min, Ø ${nf(avg(t.s,3),1)} km/h`+(lv?`, Ø Stufe ${nf(lv,1)}`:'')+(hr?`, Ø Puls ${nf(hr)}, höchstens ${nf(Math.max(...t.s.map(q=>q[4])))}`:'');box.append(p);if(hr){const q=zoneTime(t);if(q)box.append(el('p','soft',q))}
+      p.textContent=lv?`Ø Stufe ${nf(lv,1)}`:'';if(lv)box.append(p);if(hr){const q=zoneTime(t);if(q)box.append(el('p','soft',q))}
       const r=document.createElement('div');r.className='row';
       const x=document.createElement('button');x.textContent='Für Strava speichern (TCX)';x.onclick=()=>save(`training-${stamp(d)}.tcx`,tcx(t),'application/xml');
       const k=document.createElement('button');k.textContent='Löschen';k.className='del';k.onclick=()=>{if(k.dataset.s){trainings=trainings.filter(q=>q!==t);if(auth){const y=syn();y.del.push(t.id);store(SYN,y)}store(KEY,trainings);later();paintList();paintPlan()}else{k.dataset.s=1;k.textContent='Wirklich löschen?'}};
-      r.append(x,k);box.append(r);box0.append(box);requestAnimationFrame(()=>chart(svg,t.s));
+      r.append(x,k);box.append(r);box0.append(box);requestAnimationFrame(()=>lanes(svg,t.s));
     }
     return box0}));
 }
@@ -994,6 +1029,15 @@ function cool(end){
   const x=test,p=x.st.at(-1);x.ph='cool';x.end=end;x.t0=cur.sec;x.sent=false;x.lv=1;x.at=Date.now();x.pk=live.hr||null;beep(4);
   if(p){x.res={id:cur.id,w:p.w,lv:p.lv,kg:kgAt(Date.now()),hr:x.pk,h60:null,end,hrT:p.hr,st:x.st.map(q=>[q.lv,q.w,q.hr])};if(!cur.demo){cfg.tests=[...(cfg.tests||[]),x.res];saveCfg()}}
 }
+function halt(){
+  const x=test;if(!x||x.ph!=='warm'&&x.ph!=='step')return;
+  Object.assign(x,{was:x.ph,wasLv:x.lv,wasE:cur.sec-x.t0,ph:'halt',lv:1,sent:false,yes:false,hot:0});testTick();
+}
+$('gStop').onclick=halt;
+$('gEnd').onclick=()=>{if(test?.ph==='halt'&&test.st.length){cool('reden');testTick()}};
+$('gAbort').onclick=()=>{if(test?.ph==='halt')finish()};
+$('gBack').onclick=()=>{const x=test;if(x?.ph!=='halt')return; // die Stufe beginnt von vorn, damit die Messung stimmt
+  if(x.was==='step')stage(x.wasLv);else Object.assign(x,{ph:'warm',lv:x.wasLv,t0:cur.sec-x.wasE,sent:false});testTick()};
 $('gYes').onclick=()=>{if(test){test.yes=true;testTick()}};
 $('gNo').onclick=()=>{if(test?.ph==='step'){cool('reden');testTick()}};
 function testTick(){
@@ -1009,14 +1053,17 @@ function testTick(){
   if(x.ph==='cool'&&x.res&&x.res.h60==null&&x.pk&&live.hr&&Date.now()-x.at>=60000){x.res.h60=live.hr;if(!cur.demo)saveCfg()}
   const ctl=can.res&&(demo||connected&&cp);if(!connected&&!demo)x.sent=false;
   if(!x.sent&&ctl){x.sent=true;mode='res';setTarget(Math.max(range.res.min,Math.min(range.res.max,x.lv*resDiv())))}
+  const on=x.ph==='warm'||x.ph==='step',hs=x.ph==='halt',lp=x.st.at(-1);
+  $('gStop').hidden=!on;$('gHalt').hidden=!hs;$('stop').hidden=x.ph!=='cool';
+  if(hs){$('gEnd').hidden=!lp;$('gHaltT').textContent=lp?`Der Widerstand ist jetzt ganz leicht. Ausgewertet wird bis Stufe ${lp.lv}, die hast du geschafft.`:'Der Widerstand ist jetzt ganz leicht. Du hast noch keine Stufe abgeschlossen, daher gibt es kein Ergebnis.'}
   const ask=x.ph==='step'&&e>=STAGE-30&&!x.yes,c=live.cad||0;
   if(ask&&!x.asked){x.asked=true;beep(1)}
   $('gAsk').hidden=!ask;$('gQ').textContent='Sag laut: „Ich sitze auf dem Rad und erzähle dir in Ruhe, was ich heute noch vorhabe.“ Geht das ohne nach Luft zu schnappen?';
   const left=x.ph==='warm'?WARM-e:x.ph==='step'?STAGE-e:0;
-  $('gName').textContent=x.ph==='warm'?'Test: Aufwärmen':x.ph==='step'?`Test: Stufe ${x.lv}`:'Test geschafft';$('gLeft').textContent=left>0?dur(Math.ceil(left)):'';
-  $('gHint').textContent=x.ph==='cool'?(x.res?(x.res.w?`Ergebnis: ${nf(x.res.w)} Watt bei Stufe ${x.res.lv}. `:`Ergebnis: Stufe ${x.res.lv}. `):'Du hast noch keine Stufe abgeschlossen, daher gibt es kein Ergebnis. ')+(x.res?.hrT?`Dein Puls lag dabei bei ${x.res.hrT}. `:'')+(x.end==='puls'?'Dein Puls hat die Grenze erreicht. ':'')+'Rolle 3 Minuten locker aus und tippe dann auf „Beenden“.'
+  $('gName').textContent=hs?'Test angehalten':x.ph==='warm'?'Test: Aufwärmen':x.ph==='step'?`Test: Stufe ${x.lv}`:'Test geschafft';$('gLeft').textContent=left>0?dur(Math.ceil(left)):'';
+  $('gHint').textContent=hs?'Wie möchtest du weitermachen?':x.ph==='cool'?(x.res?(x.res.w?`Ergebnis: ${nf(x.res.w)} Watt bei Stufe ${x.res.lv}. `:`Ergebnis: Stufe ${x.res.lv}. `):'Du hast noch keine Stufe abgeschlossen, daher gibt es kein Ergebnis. ')+(x.res?.hrT?`Dein Puls lag dabei bei ${x.res.hrT}. `:'')+(x.end==='puls'?'Dein Puls hat die Grenze erreicht. ':'')+'Rolle 3 Minuten locker aus und tippe dann auf „Beenden“.'
     :c&&c<65?'Tritt etwas schneller, Ziel sind 70 Umdrehungen.':c>76?'Tritt etwas langsamer, Ziel sind 70 Umdrehungen.':'Gutes Tempo, halte etwa 70 Umdrehungen.';
-  $('gNext').textContent=x.ph==='cool'?'':ctl?'':`Stell am Rad Stufe ${x.lv} ein.`;
+  $('gNext').textContent=x.ph==='cool'||hs?'':ctl?'':`Stell am Rad Stufe ${x.lv} ein.`;
 }
 function afterTest(x){
   if(!x.res){if(x.ph!=='cool')note('Test abgebrochen, es gibt kein Ergebnis. Du kannst ihn jederzeit wiederholen.');return}
