@@ -37,7 +37,6 @@ button:disabled{opacity:.35;cursor:default}
 #wk{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin-top:16px;font-size:15px}#wk i{display:inline-block;width:14px;height:14px;border:2px solid var(--on);border-radius:50%;margin-right:4px}#wk i.on{background:var(--on)}
 .stat{margin-block:12px 16px}.stat .big{font-size:28px}.stat .row{margin-top:12px}.bar{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-block:10px 6px}
 .bar i{height:14px;border-radius:4px;background:var(--line);overflow:hidden}.bar i b{display:block;height:100%;background:#e0a800}.bar i.now{outline:2px solid var(--ink);outline-offset:1px}
-.pick span{display:block}
 #ver{margin-top:18px}
 .lanes{margin-bottom:8px;outline:none;touch-action:pan-y;cursor:crosshair;border-radius:6px}.lanes:focus-visible{outline:3px solid #1b5cff}.lanes text{font-size:13px;fill:var(--soft)}.lanes .nm{fill:var(--ink);font-weight:650;font-size:14px}.lanes .vl{fill:var(--ink)}
 #conn,#belt{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:#1b7f3b;border-color:#1b7f3b;color:#fff}#conn.off,#belt.off{background:#b3261e;border-color:#b3261e}
@@ -57,9 +56,6 @@ button:disabled{opacity:.35;cursor:default}
 #go2{display:flex;margin-top:10px}#go2 button{flex:1}
 #next{margin-top:18px;text-align:center;font-weight:600}
 #plan{padding-block:28px;border-bottom:1px solid var(--line)}
-.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:12px}
-.pick button{text-align:left;padding:14px 16px;border-color:var(--line);font-weight:400}.pick b{display:block;font-size:19px}
-.pick button[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
 .base{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;margin-block:16px}
 .base div:last-child{display:flex;align-items:center;gap:10px}.base button{width:48px;padding:0;font-size:22px}#bl{font-size:28px;font-weight:750;min-width:1.4em;text-align:center}
 .wk summary{display:flex;justify-content:space-between;gap:10px}.u{border-top:1px solid var(--line);padding-block:12px}.u:first-of-type{margin-top:8px}
@@ -158,12 +154,14 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 
 <section id="plan"><div class="w">
 <h2>Trainingsplan</h2>
-<div class="pick" id="pick"></div>
+<div id="planOff"><p>Acht Wochen für mehr Ausdauer und zum Abnehmen: viel ruhige Zeit im Sattel, einmal pro Woche Intervalle und eine lange Fahrt, die immer länger wird.</p><p id="offTxt" class="soft" style="margin-top:8px"></p><div class="row" style="margin-top:14px"><button id="pstart" class="full">Plan beginnen</button><button class="toGoal">Anzahl pro Woche ändern</button></div></div>
 <div id="planBody" hidden>
 <div id="stat1" class="stat"></div>
 <p id="planTxt"></p>
+<div class="row" style="margin-top:12px"><button class="toGoal">Anzahl pro Woche ändern</button></div>
 <div class="base"><div><b>Deine Grundstufe</b><p class="soft">Die Stufe, bei der du bei 70 bis 85 Umdrehungen noch in ganzen Sätzen reden kannst. Alle Einheiten richten sich danach.</p></div><div><button id="bm" aria-label="Grundstufe niedriger">−</button><span id="bl"></span><button id="bp" aria-label="Grundstufe höher">+</button></div></div>
 <div id="weeks"></div>
+<div class="row" style="margin-top:14px"><button id="pnew">Plan neu beginnen</button><button id="pend">Plan beenden</button></div>
 <p class="soft" style="margin-top:14px">Lass zwischen harten Einheiten einen Tag Pause. Hör auf bei Brustschmerz, Schwindel oder ungewöhnlicher Atemnot und lass das abklären. Bei Herz-Kreislauf-Erkrankungen, Medikamenten dafür oder nach langer Pause sprich vor dem Start mit deinem Arzt.</p>
 </div></div></section>
 </main>
@@ -238,7 +236,7 @@ details input,details select{min-height:46px;padding:8px 10px;border:1px solid v
 
 <script>
 /* Online-Speicher: hier die zwei Angaben aus Supabase eintragen (niemals den Secret Key!) */
-const VERSION='01.01.2027, 20:45';
+const VERSION='01.01.2027, 21:05';
 const SUPA_URL='https://zriwxtlfjkltliivyzil.supabase.co';
 const SUPA_KEY='sb_publishable_K6y_Oyx_HelQVIr-UQnJSA_pRGN9N6f';
 {
@@ -462,17 +460,31 @@ const ZONE={1:['Locker','Ganz leicht treten, Atmung ruhig.'],2:['Grundtempo','Du
 const G=n=>({n:'Grundlage',s:[[5,1],[n-10,2],[5,1]]}),Lang=n=>({n:'Lange Fahrt',s:[[5,1],[n-10,2],[5,1]]});
 const I=(k,on,off,z)=>({n:`Intervalle ${k} × ${on} min ${z===3?'zügig':'hart'}`,s:[[5,1],...Array.from({length:k},()=>[[on,z],[off,1]]).flat(),[5,1]]});
 const PLANS={
+plan:{n:'Trainingsplan',o:[3,1,0,2],w:[
+[G(25),I(3,3,2,3),G(25),Lang(30)],[G(25),I(4,3,2,3),G(25),Lang(35)],[G(30),I(4,4,2,3),G(30),Lang(45)],[G(25),I(3,3,2,3),G(25),Lang(30)],
+[G(35),I(3,6,3,3),G(35),Lang(50)],[G(40),I(7,2,2,4),G(40),Lang(60)],[G(45),I(4,4,3,4),G(45),Lang(70)],[G(45),I(3,8,3,3),G(45),Lang(75)]]}};
+// Frühere Pläne „Abnehmen“ und „Ausdauer“: nur noch für alte Trainings. Ihre Einheiten zählen im neuen Plan an derselben Stelle.
+const OLD={
 abn:{n:'Abnehmen',o:[3,1,0,2],t:'Viel ruhige Zeit im Sattel, dazu ab zwei Einheiten pro Woche Intervalle.',w:[
 [G(25),I(3,3,2,3),G(25),Lang(30)],[G(25),I(4,3,2,3),G(25),Lang(35)],[G(30),I(4,4,2,3),G(30),Lang(40)],[G(25),I(3,3,2,3),G(25),Lang(30)],
 [G(35),I(7,2,2,4),G(35),Lang(45)],[G(40),I(7,2,2,4),G(40),Lang(50)],[G(45),I(8,2,2,4),G(45),Lang(55)],[G(45),I(8,2,2,4),G(45),Lang(60)]]},
 aus:{n:'Ausdauer',o:[2,1,0],t:'Die lange Fahrt wächst von 35 auf 80 Minuten, dazu kommen ab zwei Einheiten pro Woche längere Intervalle.',w:[
 [G(25),I(3,4,2,3),Lang(35)],[G(30),I(4,4,2,3),Lang(40)],[G(35),I(3,6,3,3),Lang(50)],[G(25),I(3,4,2,3),Lang(35)],
 [G(40),I(3,8,3,3),Lang(55)],[G(45),I(4,4,3,4),Lang(65)],[G(45),I(5,4,3,4),Lang(75)],[G(35),I(3,8,3,3),Lang(80)]]}};
+const canon=id=>{const [p,w,i]=String(id).split('-');return p==='abn'?`plan-${w}-${i}`:p==='aus'?`plan-${w}-${[0,1,3,2][i]??i}`:String(id)};
+function migrate(c){
+  if(!c)return c;
+  if(c.plan==='abn'||c.plan==='aus'){
+    const q=c.freq?.[c.plan]||[];c.freq={plan:q.length?q:c.plan==='aus'&&!c.perWeek?[[0,3]]:[]};if(c.plan==='aus'&&!c.perWeek)c.perWeek=3;c.plan='plan';
+  }
+  if(Array.isArray(c.skip))c.skip=[...new Set(c.skip.map(canon))];
+  return c;
+}
 const mins=u=>u.s.reduce((a,x)=>a+x[0],0), maxLvl=()=>Math.floor(range.res.max/resDiv());
 const base=()=>Math.min(maxLvl(),cfg.base||Math.max(2,Math.round(maxLvl()*.3)));
 const zl=(z,b=base())=>Math.max(1,Math.min(maxLvl(),z===1?Math.round(b*.7):z===2?b:z===3?Math.max(b+1,Math.round(b*1.2)):Math.max(b+2,Math.round(b*1.4))));
 const uid=(p,w,i)=>`${p}-${w}-${i}`;
-const unit=id=>{const [p,w,i]=String(id).split('-');if(!Object.hasOwn(PLANS,p))return null;const W=PLANS[p].w[w];return W?W[i]||(+i>=W.length&&+i<6?EXTRA:null):null};
+const unit=id=>{const [p,w,i]=String(id).split('-');const T=Object.hasOwn(PLANS,p)?PLANS:Object.hasOwn(OLD,p)?OLD:null;if(!T)return null;const W=T[p].w[w];return W?W[i]||(+i>=W.length&&+i<6?EXTRA:null):null};
 // Wochenziel: o nennt die Einheiten nach Wichtigkeit. Weniger Tage lassen die unwichtigsten weg, mehr Tage ergänzen lockere Fahrten.
 const EXTRA={n:'Lockere Zusatzfahrt',s:[[5,1],[15,2],[5,1]]};
 const perWeek=(p,w)=>{let n=PLANS[p].o.length;for(const [a,b] of cfg.freq?.[p]||[])if(w>=a)n=b;return n};
@@ -493,33 +505,32 @@ function paintWeek(){
 }
 function planStat(p){
   const o={weeks:[],done:0,skip:0,all:0,now:-1};
-  PLANS[p].w.forEach((_,w)=>{const ids=picks(p,w).map(i=>uid(p,w,i)),d=ids.filter(isDone),sk=d.filter(id=>!trainings.some(t=>t.plan===id&&t.sec>=mins(unit(id))*48));
+  PLANS[p].w.forEach((_,w)=>{const ids=picks(p,w).map(i=>uid(p,w,i)),d=ids.filter(isDone),sk=d.filter(id=>!trained(id));
     if(d.length<ids.length&&o.now<0)o.now=w;o.weeks.push([d.length,ids.length]);o.all+=ids.length;o.done+=d.length-sk.length;o.skip+=sk.length});
   return o;
 }
-function tile(p){ // Kachel: immer die Werte der aktuellen Planwoche
-  const q=planStat(p),w=Math.max(0,q.now),n=q.now<0?(cfg.perWeek||PLANS[p].o.length):perWeek(p,w),m=PLANS[p].w.map((_,i)=>weekMin(p,i)).slice(w);
-  return [el('span','',`${n} ${n===1?'Einheit':'Einheiten'} pro Woche`),el('span','',`${Math.min(...m)} bis ${Math.max(...m)} min pro Woche`),el('span','',q.now<0?'Geschafft':q.done+q.skip?`Woche ${w+1} von 8`:'8 Wochen')];
-}
+const times=n=>n===1?'1 Training':`${n} Trainings`;
+const span8=p=>{const m=PLANS[p].w.map((_,w)=>weekMin(p,w));return `${Math.min(...m)} bis ${Math.max(...m)}`};
 function paintStat(){
   const p=Object.hasOwn(PLANS,cfg.plan)?cfg.plan:null;
   for(const id of ['stat1','stat2']){
     const b=$(id);b.replaceChildren();
-    if(!p){if(id==='stat2'){const k=el('button','','Plan auswählen');k.onclick=()=>{go('training');$('plan').scrollIntoView()};b.append(el('p','soft','Du hast noch keinen Trainingsplan gewählt.'),k)}continue}
+    if(!p){if(id==='stat2'){const k=el('button','','Plan ansehen');k.onclick=()=>{go('training');$('plan').scrollIntoView()};b.append(el('p','soft','Du hast den Trainingsplan noch nicht begonnen.'),k)}continue}
     const q=planStat(p),W=q.weeks[q.now],bar=el('div','bar');
     q.weeks.forEach(([d,n],w)=>{const c=el('i',w===q.now?'now':''),x=el('b');x.style.width=d/n*100+'%';c.append(x);bar.append(c)});
     bar.setAttribute('role','img');bar.setAttribute('aria-label',`${q.done+q.skip} von ${q.all} Einheiten`);
     b.append(el('p','big',q.now<0?'Plan geschafft':`Woche ${q.now+1} von 8`),bar,
-      el('p','',(id==='stat2'?PLANS[p].n+': ':'')+`${q.done} von ${q.all} Einheiten geschafft`+(q.skip?`, ${q.skip} übersprungen`:'')+(W?`. In dieser Planwoche ${W[0]} von ${W[1]}.`:'.')));
+      el('p','',`${q.done} von ${q.all} Einheiten geschafft`+(q.skip?`, ${q.skip} übersprungen`:'')+(W?`. In dieser Planwoche ${W[0]} von ${W[1]}.`:'.')));
     if(id==='stat2'&&q.now>=0){const k=el('button','','Zum Trainingsplan'),x=el('div','row');k.onclick=()=>{go('training');$('plan').scrollIntoView()};x.append(k);b.append(el('p','soft','Als Nächstes: '+label(nextUnit())),x)}
   }
 }
 function paintGoal(){
   const n=cfg.perWeek,P=PLANS[cfg.plan];
   $('pwk').replaceChildren(...[1,2,3,4,5,6].map(k=>{const b=el('button','',k);b.setAttribute('aria-pressed',n===k);b.setAttribute('aria-label',`${k} Mal pro Woche`);b.onclick=()=>setGoal(k);return b}));
-  $('pwt').textContent=(!n?(P?`Noch nichts gewählt. Dein Plan „${P.n}“ sieht ${P.o.length} Trainings pro Woche vor.`:'Noch nichts gewählt.'):n===1?'Einmal pro Woche ist ein Anfang. Spürbar besser wird die Ausdauer meist ab zwei bis drei Trainings.':n>=5?'Fahr die zusätzlichen Tage wirklich locker und halte mindestens einen Tag Pause pro Woche ein.':'Verteile die Trainings gut über die Woche.')+' Deine Trainingspläne passen sich an. Gezählt werden Trainings ab 10 Minuten.';
+  $('pwt').textContent=(!n?'Noch nichts gewählt. Der Trainingsplan sieht 4 Trainings pro Woche vor.':n===1?'Einmal pro Woche ist ein Anfang. Spürbar besser wird die Ausdauer meist ab zwei bis drei Trainings.':n>=5?'Fahr die zusätzlichen Tage wirklich locker und halte mindestens einen Tag Pause pro Woche ein.':'Verteile die Trainings gut über die Woche.')+' Der Trainingsplan passt sich an. Gezählt werden Trainings ab 10 Minuten.';
 }
-const isDone=id=>(cfg.skip||[]).includes(id)||trainings.some(t=>t.plan===id&&unit(id)&&t.sec>=mins(unit(id))*48); // 80 % der Zeit genügt
+const trained=id=>trainings.some(t=>t.plan&&t.id>=(cfg.planFrom||0)&&canon(t.plan)===id&&unit(t.plan)&&t.sec>=mins(unit(t.plan))*48); // 80 % der Zeit genügt
+const isDone=id=>(cfg.skip||[]).includes(id)||trained(id);
 const nextIn=p=>{for(let w=0;w<PLANS[p].w.length;w++)for(const i of picks(p,w)){const id=uid(p,w,i);if(!isDone(id))return id}return null};
 const nextUnit=()=>Object.hasOwn(PLANS,cfg.plan)?nextIn(cfg.plan):null;
 const label=id=>{const u=unit(id);return u?`Woche ${+id.split('-')[1]+1}: ${u.n}, ${mins(u)} min`:''};
@@ -528,12 +539,12 @@ const prof=(box,u)=>box.replaceChildren(...u.s.map(([m,z])=>{const i=el('i','z'+
 let audio=null;
 function beep(n){try{for(let k=0;k<n;k++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+k*.22;o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.12)}}catch{}}
 function paintPlan(){
-  $('pick').replaceChildren(...Object.entries(PLANS).map(([k,P])=>{const b=el('button');b.setAttribute('aria-pressed',cfg.plan===k);b.append(el('b','',P.n),...tile(k));b.onclick=()=>{cfg.plan=cfg.plan===k?null:k;cfg.planAt=Date.now();saveCfg();paintPlan()};return b}));
-  const P=PLANS[cfg.plan],nx=nextUnit(),H=hz();$('planBody').hidden=!P;
+  const P=PLANS[cfg.plan],nx=nextUnit(),H=hz();$('planBody').hidden=!P;$('planOff').hidden=!!P;
+  if(!P)$('offTxt').textContent=`Bei deinen ${times(perWeek('plan',0))} pro Woche sind das ${span8('plan')} Minuten pro Woche. Woche 4 ist zur Erholung kürzer.`;
   $('next').hidden=!!cur||!nx;$('next').textContent=nx?'Als Nächstes: '+label(nx):'';
   buttons();paintDue();paintWeek();paintGoal();paintStat();if(!P)return;
-  const wm=P.w.map((_,w)=>weekMin(cfg.plan,w)),top=Math.max(...wm);
-  $('planTxt').textContent=nx?`${P.t} Du startest mit ${wm[0]} Minuten pro Woche und steigerst dich auf bis zu ${top}. Woche 4 ist zur Erholung kürzer.`+(cfg.plan==='abn'&&top<150?' Zum Abnehmen sind etwa 150 Minuten Bewegung pro Woche sinnvoll. Ergänze den Rest zum Beispiel mit flotten Spaziergängen.':''):'Plan geschafft! Du kannst Einheiten wiederholen oder den anderen Plan wählen.';$('bl').textContent=base();
+  const nw=perWeek(cfg.plan,+(nx||'plan-7-0').split('-')[1]),top=Math.max(...P.w.map((_,w)=>weekMin(cfg.plan,w)));
+  $('planTxt').textContent=nx?`${times(nw)} pro Woche, ${span8(cfg.plan)} Minuten. `+(nw===1?'Du fährst die lange Fahrt der Woche.':nw===2?'Du fährst die lange Fahrt und die Intervalle der Woche.':nw>4?'Zu den vier Einheiten kommen lockere Zusatzfahrten.':'Ruhige Fahrten, Intervalle und eine lange Fahrt wechseln sich ab.')+(top<150?' Zum Abnehmen sind etwa 150 Minuten Bewegung pro Woche sinnvoll. Ergänze den Rest zum Beispiel mit flotten Spaziergängen.':''):'Plan geschafft! Mach am besten einen Ausdauertest und beginne den Plan dann mit deiner neuen Grundstufe noch einmal.';$('bl').textContent=base();
   $('weeks').replaceChildren(...P.w.map((W,w)=>{
     const pk=picks(cfg.plan,w),ids=pk.map(i=>uid(cfg.plan,w,i)),n=ids.filter(isDone).length,d=el('details','wk'),s=el('summary');
     d.open=nx?ids.includes(nx):false;s.append(el('span','','Woche '+(w+1)),el('span','soft',`${weekMin(cfg.plan,w)} min, ${n} von ${ids.length} erledigt`));d.append(s);
@@ -541,7 +552,7 @@ function paintPlan(){
       top.append(el('b','',u.n),el('span','',(isDone(id)?'Erledigt, ':'')+mins(u)+' min'));prof(pr,u);
       const zs=[...new Set(u.s.map(q=>q[1]))].map(z=>`${ZONE[z][0]} Stufe ${zl(z)}`+(H?`, Puls ${span(H,z)}`:'')).join('; ');
       const go=el('button','','Starten');go.onclick=()=>begin(id);row.append(go);
-      const real=trainings.some(t=>t.plan===id&&t.sec>=mins(u)*48);
+      const real=trained(id);
       if(!real){const k=el('button','',isDone(id)?'Doch nicht erledigt':'Überspringen');k.onclick=()=>{const q=cfg.skip||[];cfg.skip=q.includes(id)?q.filter(y=>y!==id):[...q,id];saveCfg();paintPlan()};row.append(k)}
       x.append(top,pr,el('p','soft',zs),row);d.append(x)});
     return d}));
@@ -560,6 +571,12 @@ function guide(){
   const n=u.s[i+1];$('gNext').textContent=n?`Danach: ${ZONE[n[1]][0]}, ${n[0]} min`:over?'':'Letzter Abschnitt';
   if(over&&!step.end){step.end=true;beep(4)}
 }
+$('pstart').onclick=()=>{cfg.plan='plan';cfg.planAt=Date.now();saveCfg();paintPlan()};
+document.querySelectorAll('.toGoal').forEach(b=>b.onclick=()=>{go('profil');$('goal').scrollIntoView()});
+// Zweimal tippen: der Stand geht verloren, die Trainings bleiben
+const twice=(id,label,act)=>{const b=$(id);let t;b.onclick=()=>{if(cur)return;if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich? Stand geht verloren';t=setTimeout(()=>{delete b.dataset.s;b.textContent=label},5000);return}clearTimeout(t);delete b.dataset.s;b.textContent=label;act();saveCfg();paintPlan()}};
+const zero=()=>{cfg.planFrom=cfg.planAt=Date.now();cfg.skip=[];cfg.freq=cfg.perWeek?{plan:[[0,cfg.perWeek]]}:{}};
+twice('pnew','Plan neu beginnen',zero);twice('pend','Plan beenden',()=>{zero();cfg.plan=null});
 $('bm').onclick=()=>setBase(base()-1);$('bp').onclick=()=>setBase(base()+1);
 function setBase(b){cfg.base=Math.max(1,Math.min(maxLvl(),b));saveCfg();paintPlan()}
 
@@ -688,24 +705,18 @@ function paintList(){
       if(t.test)box.append(el('p','','Ausdauertest'));if(t.route&&Number.isFinite(t.route.km))box.append(el('p','',`Route ${t.route.n}: ${nf(Math.min(t.km,t.route.km),1)} von ${nf(t.route.km,1)} km, ${nf(+t.route.up||0)} Höhenmeter`));if(unit(t.plan))box.append(el('p','',label(t.plan)));const p=document.createElement('p');p.className='soft';const hr=avg(t.s,4),lv=avg(t.s,5);
       p.textContent=lv?`Ø Stufe ${nf(lv,1)}`:'';if(lv)box.append(p);if(hr){const q=zoneTime(t);if(q)box.append(el('p','soft',q))}
       const r=document.createElement('div');r.className='row';
-      const x=document.createElement('button');x.textContent='Für Strava speichern (TCX)';x.onclick=()=>save(`training-${stamp(d)}.tcx`,tcx(t),'application/xml');
       const k=document.createElement('button');k.textContent='Löschen';k.className='del';k.onclick=()=>{if(k.dataset.s){trainings=trainings.filter(q=>q!==t);if(auth){const y=syn();y.del.push(t.id);store(SYN,y)}store(KEY,trainings);later();paintList();paintPlan()}else{k.dataset.s=1;k.textContent='Wirklich löschen?'}};
-      r.append(x,k);box.append(r);box0.append(box);requestAnimationFrame(()=>lanes(svg,t.s));
+      r.append(k);box.append(r);box0.append(box);requestAnimationFrame(()=>lanes(svg,t.s));
     }
     return box0}));
 }
 
 /* ---------- Export ---------- */
-const p2=n=>String(n).padStart(2,'0'),stamp=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}`;
+const p2=n=>String(n).padStart(2,'0');
 async function save(name,text,type){
   const f=new File([text],name,{type});
   if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-}
-function tcx(t){
-  const iso=s=>new Date(t.start+s*1000).toISOString();let km=0,prev=0;
-  const tp=t.s.map(p=>{km+=p[3]*(p[0]-prev)/3600;prev=p[0];return `<Trackpoint><Time>${iso(p[0])}</Time><DistanceMeters>${(km*1000).toFixed(1)}</DistanceMeters>${p[4]?`<HeartRateBpm><Value>${p[4]}</Value></HeartRateBpm>`:''}<Cadence>${Math.min(254,p[2])}</Cadence><Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>${(p[3]/3.6).toFixed(2)}</Speed><Watts>${Math.max(0,p[1])}</Watts></TPX></Extensions></Trackpoint>`}).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Biking"><Id>${iso(0)}</Id><Lap StartTime="${iso(0)}"><TotalTimeSeconds>${Math.round(t.sec)}</TotalTimeSeconds><DistanceMeters>${(t.km*1000).toFixed(1)}</DistanceMeters><Calories>${Math.round(t.kcal)}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${tp}</Track></Lap></Activity></Activities></TrainingCenterDatabase>`;
 }
 const valid=t=>!!t&&['id','start','sec','km','kcal'].every(k=>Number.isFinite(t[k]))&&Array.isArray(t.s)&&t.s.every(p=>Array.isArray(p)&&p.length===6&&p.every(Number.isFinite));
 $('bak').onclick=()=>save('heimtrainer-sicherung.json',JSON.stringify({trainings,...merge(cfg,{})}),'application/json');
@@ -1068,7 +1079,7 @@ function testTick(){
 function afterTest(x){
   if(!x.res){if(x.ph!=='cool')note('Test abgebrochen, es gibt kein Ergebnis. Du kannst ihn jederzeit wiederholen.');return}
   if(cfg.base===x.res.lv)return;
-  const k=el('button','',`Grundstufe auf ${x.res.lv} setzen`);note(`Test geschafft: ${x.res.w?nf(x.res.w)+' Watt bei ':''}Stufe ${x.res.lv}. Soll das deine neue Grundstufe für die Trainingspläne sein?`);
+  const k=el('button','',`Grundstufe auf ${x.res.lv} setzen`);note(`Test geschafft: ${x.res.w?nf(x.res.w)+' Watt bei ':''}Stufe ${x.res.lv}. Soll das deine neue Grundstufe für den Trainingsplan sein?`);
   k.style.marginTop='10px';k.onclick=()=>{setBase(x.res.lv);note('')};$('note').append(el('br'),k);
 }
 
@@ -1133,9 +1144,9 @@ async function run(){
   const [p]=await db('profile?select=name,einstellungen,geaendert');
   if(p){if(p.name!==auth.name&&!(cfg.at>p.geaendert)){auth.name=p.name;store(AUTH,auth)}
   }
-  const e=p?.einstellungen||{},body=merge(cfg,e),far2=merge(e,{}); // Gewicht und Tests beider Seiten behalten
+  const e=migrate({...(p?.einstellungen||{})}),body=merge(cfg,e),far2=merge(e,{}); // Gewicht und Tests beider Seiten behalten
   if(p&&p.geaendert>(cfg.at||0)&&!cur)
-      cfg={max:Number.isFinite(+e.max)&&e.max!==''?+e.max:'',fmt:['auto','u8','s16'].includes(e.fmt)?e.fmt:'auto',plan:Object.hasOwn(PLANS,e.plan)?e.plan:null,planAt:+e.planAt||0,base:Number.isFinite(e.base)?e.base:undefined,perWeek:okGoal(e.perWeek),freq:okFreq(e.freq),yr:+e.yr||undefined,hm:+e.hm||undefined,hrAuto:e.hrAuto!==false,noHr:e.noHr===true,str:[1,.75,.5].includes(e.str)?e.str:1,skip:Array.isArray(e.skip)?e.skip.filter(x=>typeof x==='string'&&unit(x)):[],routes:Array.isArray(e.routes)?e.routes.filter(okRoute).slice(0,20):[],at:p.geaendert};
+      cfg={max:Number.isFinite(+e.max)&&e.max!==''?+e.max:'',fmt:['auto','u8','s16'].includes(e.fmt)?e.fmt:'auto',plan:Object.hasOwn(PLANS,e.plan)?e.plan:null,planAt:+e.planAt||0,planFrom:+e.planFrom||0,base:Number.isFinite(e.base)?e.base:undefined,perWeek:okGoal(e.perWeek),freq:okFreq(e.freq),yr:+e.yr||undefined,hm:+e.hm||undefined,hrAuto:e.hrAuto!==false,noHr:e.noHr===true,str:[1,.75,.5].includes(e.str)?e.str:1,skip:Array.isArray(e.skip)?e.skip.filter(x=>typeof x==='string'&&unit(x)):[],routes:Array.isArray(e.routes)?e.routes.filter(okRoute).slice(0,20):[],at:p.geaendert};
   else if(p&&p.geaendert>(cfg.at||0))return; // während des Trainings nichts austauschen
   Object.assign(cfg,body);
   if(p&&JSON.stringify(sorted(body))!==JSON.stringify(sorted(far2)))cfg.at=Math.max(Date.now(),p.geaendert+1);
@@ -1145,7 +1156,7 @@ async function run(){
 const fields=()=>{$('maxl').value=cfg.max;$('fmt').value=cfg.fmt};
 function openProfile(){
   [KEY,CUR,SET,SYN]=keys(auth?.id);
-  trainings=load(KEY,[]);cfg=load(SET,{max:'',fmt:'auto'});opened=null;fields();
+  trainings=load(KEY,[]);cfg=migrate(load(SET,{max:'',fmt:'auto'}));opened=null;fields();
   const rest=load(CUR,null);
   if(rest){try{localStorage.removeItem(CUR)}catch{}if(rest.sec>=10&&!trainings.some(t=>t.id===rest.id)){keep(rest);note('Dein unterbrochenes Training wurde gespeichert.')}}
   if(connected||demo)applyMax();
@@ -1169,7 +1180,7 @@ $('login').onsubmit=async e=>{
     if(auth&&auth.id!==d.user.id)auth=null;keepAuth(d);asked=false;openProfile();await sync()}
   catch(x){pmsg(explain(x))}
   $('pw').value='';b.disabled=false};
-$('adoptY').onclick=()=>{const k=keys(),g=load(k[0],[]),ids=new Set(trainings.map(t=>t.id)),c=load(k[2],{});
+$('adoptY').onclick=()=>{const k=keys(),g=load(k[0],[]),ids=new Set(trainings.map(t=>t.id)),c=migrate(load(k[2],{}));
   const all=[...trainings,...g.filter(t=>valid(t)&&!ids.has(t.id))].sort((a,b)=>b.start-a.start);
   // Erst die alte Kopie entfernen, sonst reicht der Platz für zwei nicht
   const raw=localStorage.getItem(k[0]);localStorage.removeItem(k[0]);
